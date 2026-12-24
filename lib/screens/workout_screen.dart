@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../data/exercises.dart';
 import '../models.dart';
 import '../state.dart';
+import '../widgets/step_summary.dart';
 import '../widgets/glass.dart';
 import '../widgets/nav.dart';
 
@@ -87,7 +88,8 @@ class WorkoutScreen extends StatelessWidget {
                   onTap: () => showGlassSheet(
                       context, (_) => const AddWorkoutSheet()),
                 )),
-            if (list.isEmpty)
+            StepSummary(day: d),
+            if (list.isEmpty && s.stepsOn(d) == 0)
               GlassCard(
                 child: SizedBox(
                   width: double.infinity,
@@ -123,7 +125,7 @@ class WorkoutScreen extends StatelessWidget {
           for (final d in days)
             Builder(builder: (context) {
               final ws = s.workoutsOn(d);
-              final did = ws.any((w) => w.done);
+              final did = s.stepsOn(d) > 0 || ws.any((w) => w.done);
               final skipped = !did && ws.isNotEmpty;
               return Column(children: [
                 Container(

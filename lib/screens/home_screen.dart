@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../auth/auth_state.dart';
 import '../models.dart';
 import '../state.dart';
+import '../widgets/step_summary.dart';
 import '../widgets/glass.dart';
 import '../widgets/weight_log_sheet.dart';
 import 'history_dashboard_screen.dart';
@@ -234,7 +235,7 @@ class HomeScreen extends StatelessWidget {
         ),
         const SizedBox(width: 18),
         Expanded(
-          child: list.isEmpty
+          child: list.isEmpty && s.stepsOn(d) == 0
               ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('No workout yet', style: t(16, w: FontWeight.w700)),
                   const SizedBox(height: 3),
@@ -245,6 +246,7 @@ class HomeScreen extends StatelessWidget {
                   Text('${burned.round()} / ${p.burnTarget} kcal',
                       style: t(18, w: FontWeight.w800)),
                   const SizedBox(height: 6),
+                  if (s.stepsOn(d) > 0) Text('${s.stepsOn(d)} steps', style: t(13, color: C.textDim)),
                   for (final w in list.take(3))
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
@@ -363,7 +365,7 @@ class _FitnessHero extends StatelessWidget {
         ],
       ),
       child: SizedBox(
-        height: 142,
+        height: 174,
         child: Stack(children: [
           Positioned(
             right: -16,
@@ -417,6 +419,7 @@ class _FitnessHero extends StatelessWidget {
                       color: Colors.white,
                       h: 1.05)),
               const Spacer(),
+              const StepSummary(hero: true),
               Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.auto_awesome_rounded, size: 14, color: C.saffron),
                 const SizedBox(width: 5),

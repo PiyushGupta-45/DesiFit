@@ -1,4 +1,7 @@
+import 'dart:async';
+import 'package:flutter/services.dart';
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform;
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +14,73 @@ bool sameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
 
 class AppState extends ChangeNotifier {
+
+  static const _channel = MethodChannel('desifit/steps');
+  final _steps = <String, int>{};
+  Timer? _timer;
+  AppLifecycleListener? _listener;
+  bool stepEnabled = false;
+  bool? stepSupported;
+  DateTime _today = DateTime.now();
+
+  String _key(DateTime day) => day.toIso8601String().split('T').first;
+  int stepsOn(DateTime day) => _steps[_key(day)] ?? 0;
+  double stepCalories(DateTime day) => stepsOn(day) * 0.04;
+
+  Future<void> enableSteps() async {
+    try {
+      await _channel.invokeMethod<void>('enable');
+      await _refreshSteps();
+    } on PlatformException {
+      stepEnabled = false;
+      if (_listener != null) notifyListeners();
+    }
+  }
+
+  Future<void> _refreshSteps({bool history = false}) async {
+    final now = DateTime.now();
+    try {
+      final data = await _channel.invokeMapMethod<String, dynamic>(
+          'read', history ? null : _key(now));
+      if (data == null || _listener == null) return;
+      var changed = stepEnabled != data['enabled'] ||
+          stepSupported != data['supported'];
+      stepEnabled = data['enabled'] == true;
+      stepSupported = data['supported'] == true;
+      for (final entry in data.entries) {
+        if (entry.key.length == 10 && entry.value is int &&
+            _steps[entry.key] != entry.value) {
+          _steps[entry.key] = entry.value as int;
+          changed = true;
+        }
+      }
+      if (!sameDay(now, _today)) {
+        if (sameDay(selectedDate, _today)) selectedDate = now;
+        _today = now;
+        changed = true;
+      }
+      if (changed) notifyListeners();
+    } on MissingPluginException {
+      _timer?.cancel();
+    } on PlatformException catch (error) {
+      debugPrint(error.message);
+    }
+  }
+
+  void _resumeSteps() {
+    _timer?.cancel();
+    _refreshSteps(history: true);
+    _timer = Timer.periodic(const Duration(seconds: 4), (_) => _refreshSteps());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _listener?.dispose();
+    _listener = null;
+    super.dispose();
+  }
+
   late SharedPreferences _prefs;
   bool loaded = false;
   bool lightMode = false;
@@ -51,6 +121,13 @@ class AppState extends ChangeNotifier {
     reminders = decodeList(_prefs.getString('reminders'))
         .map(Reminder.fromJson)
         .toList();
+    if (defaultTargetPlatform == TargetPlatform.android && !kIsWeb) {
+      _listener = AppLifecycleListener(
+        onResume: _resumeSteps,
+        onPause: () => _timer?.cancel(),
+      );
+      _resumeSteps();
+    }
     loaded = true;
     notifyListeners();
     NotificationService.instance
@@ -314,7 +391,7 @@ class AppState extends ChangeNotifier {
         ..sort((a, b) => a.time.compareTo(b.time));
 
   double burnedOn(DateTime d) =>
-      workoutsOn(d).where((w) => w.done).fold(0.0, (s, w) => s + w.kcal);
+      stepCalories(d) + workoutsOn(d).where((w) => w.done).fold(0.0, (s, w) => s + w.kcal);
 
   void addWorkout(WorkoutEntry w) {
     workouts.add(w);

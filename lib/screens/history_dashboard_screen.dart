@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models.dart';
 import '../state.dart';
+import '../widgets/step_summary.dart';
 import '../widgets/glass.dart';
 
 class HistoryDashboardScreen extends StatefulWidget {
@@ -110,9 +111,10 @@ class _HistoryDashboardScreenState extends State<HistoryDashboardScreen> {
                   if (foods.any((entry) => entry.meal == meal)) const SizedBox(height: 10),
                 ],
               SectionTitle('Workout log', trailing: Text('${burned.round()} kcal burned', style: t(13, color: C.mint))),
-              if (workouts.isEmpty)
-                _emptyCard(Icons.fitness_center_outlined, 'No workout logged on this day')
-              else
+              StepSummary(day: _selected),
+              if (workouts.isEmpty && state.stepsOn(_selected) == 0)
+                  _emptyCard(Icons.fitness_center_outlined, 'No workout logged on this day'),
+              if (workouts.isNotEmpty)
                 GlassCard(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Column(children: [
