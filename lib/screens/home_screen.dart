@@ -9,9 +9,20 @@ import '../widgets/glass.dart';
 import '../widgets/weight_log_sheet.dart';
 import 'history_dashboard_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final void Function(int tab) goTo;
   const HomeScreen({super.key, required this.goTo});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<AppState>().syncStepsOnHomeMount();
+  }
 
   static const _months = [
     'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -143,7 +154,7 @@ class HomeScreen extends StatelessWidget {
 
         // ── Meals today
         SectionTitle('Today\'s meals',
-            trailing: _link('Add food', () => goTo(1))),
+            trailing: _link('Add food', () => widget.goTo(1))),
         GlassCard(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
           child: Column(children: [
@@ -152,7 +163,7 @@ class HomeScreen extends StatelessWidget {
         ),
 
         // ── Workout
-        SectionTitle('Workout', trailing: _link('Log', () => goTo(2))),
+        SectionTitle('Workout', trailing: _link('Log', () => widget.goTo(2))),
         _workoutCard(s, today, p),
 
         // ── Week chart

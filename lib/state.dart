@@ -67,10 +67,23 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  void syncStepsOnHomeMount() {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    _listener ??= AppLifecycleListener(
+      onResume: _resumeSteps,
+      onHide: () => _timer?.cancel(),
+    );
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle == AppLifecycleState.resumed ||
+        lifecycle == AppLifecycleState.inactive || lifecycle == null) {
+      _resumeSteps();
+    }
+  }
+
   void _resumeSteps() {
     _timer?.cancel();
     _refreshSteps(history: true);
-    _timer = Timer.periodic(const Duration(seconds: 4), (_) => _refreshSteps());
+    _timer = Timer.periodic(const Duration(seconds: 5), (_) => _refreshSteps());
   }
 
   @override
@@ -121,13 +134,6 @@ class AppState extends ChangeNotifier {
     reminders = decodeList(_prefs.getString('reminders'))
         .map(Reminder.fromJson)
         .toList();
-    if (defaultTargetPlatform == TargetPlatform.android && !kIsWeb) {
-      _listener = AppLifecycleListener(
-        onResume: _resumeSteps,
-        onPause: () => _timer?.cancel(),
-      );
-      _resumeSteps();
-    }
     loaded = true;
     notifyListeners();
     NotificationService.instance
