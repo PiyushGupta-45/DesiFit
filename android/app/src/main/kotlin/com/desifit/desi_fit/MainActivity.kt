@@ -32,6 +32,11 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 val prefs = StepCounterService.prefs(this)
                 when (call.method) {
+                    "session" -> {
+                        StepSync.session(applicationContext, call.argument("owner"),
+                            call.argument("origin"), call.argument("token"))
+                        result.success(null)
+                    }
                     "enable" -> {
                         if (!StepCounterService.allowed(this)) {
                             requestPermissions(arrayOf("android.permission.ACTIVITY_RECOGNITION"), 721)
@@ -45,8 +50,7 @@ class MainActivity : FlutterActivity() {
                     }
                     "read" -> {
                         val day = call.arguments as? String
-                        val data = if (day == null) prefs.all.toMutableMap()
-                            else mutableMapOf<String, Any?>(day to prefs.getInt(day, 0))
+                        val data = StepSync.read(applicationContext, day)
                         data["enabled"] = StepCounterService.enabled(this)
                         data["supported"] = StepCounterService.sensor(this) != null
                         result.success(data)

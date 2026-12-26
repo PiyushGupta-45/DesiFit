@@ -41,7 +41,7 @@ class AuthState extends ChangeNotifier {
       try {
         final response = await _request('GET', '/api/v1/auth/me');
         if (response.statusCode == 200) _applyUser(_json(response)['user']);
-        else await _clearSession();
+        else if (response.statusCode == 401) await _clearSession();
       } catch (_) {
         // Keep the token for offline app use; sign-in can be verified later.
       }

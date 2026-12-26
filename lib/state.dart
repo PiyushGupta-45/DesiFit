@@ -22,6 +22,33 @@ class AppState extends ChangeNotifier {
   bool stepEnabled = false;
   bool? stepSupported;
   DateTime _today = DateTime.now();
+  bool notifyingSteps = false;
+  String? _stepToken;
+  bool _historyPending = true;
+
+  Future<void> setStepSession(String? token, String origin) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android ||
+        token == _stepToken) return;
+    // The subject only partitions offline storage. The API verifies the JWT.
+    String? owner;
+    if (token != null) {
+      final payload = token.split('.')[1];
+      owner = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(payload))))['sub'] as String;
+    }
+    _stepToken = token;
+    _steps.clear();
+    _historyPending = true;
+    _timer?.cancel();
+    _listener?.dispose();
+    _listener = null;
+    try {
+      await _channel.invokeMethod<void>('session', {
+        'owner': owner, 'token': token, 'origin': origin,
+      });
+    } on MissingPluginException {
+      return;
+    }
+  }
 
   String _key(DateTime day) => day.toIso8601String().split('T').first;
   int stepsOn(DateTime day) => _steps[_key(day)] ?? 0;
@@ -41,8 +68,9 @@ class AppState extends ChangeNotifier {
     final now = DateTime.now();
     try {
       final data = await _channel.invokeMapMethod<String, dynamic>(
-          'read', history ? null : _key(now));
+          'read', history || _historyPending || !sameDay(now, _today) ? null : _key(now));
       if (data == null || _listener == null) return;
+      _historyPending = data['restoring'] == true;
       var changed = stepEnabled != data['enabled'] ||
           stepSupported != data['supported'];
       stepEnabled = data['enabled'] == true;
@@ -59,7 +87,14 @@ class AppState extends ChangeNotifier {
         _today = now;
         changed = true;
       }
-      if (changed) notifyListeners();
+      if (changed) {
+        notifyingSteps = true;
+        try {
+          notifyListeners();
+        } finally {
+          notifyingSteps = false;
+        }
+      }
     } on MissingPluginException {
       _timer?.cancel();
     } on PlatformException catch (error) {

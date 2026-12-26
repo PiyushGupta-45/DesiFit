@@ -30,6 +30,7 @@ Future<void> main() async {
   final state = AppState();
   await state.load();
   final auth = AuthState();
+  auth.addListener(() => state.setStepSession(auth.token, auth.apiOrigin));
   runApp(MultiProvider(
     providers: [
       ChangeNotifierProvider.value(value: state),
@@ -260,6 +261,7 @@ class _CloudSessionState extends State<_CloudSession>
   }
 
   void _queueUpload() {
+    if (_app.notifyingSteps) return;
     if (!_readyToUpload) {
       if (_initialSyncInProgress) _localChangedDuringInitialSync = true;
       return;

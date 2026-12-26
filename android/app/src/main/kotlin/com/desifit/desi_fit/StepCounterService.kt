@@ -4,8 +4,6 @@ import android.app.*
 import android.content.*
 import android.hardware.*
 import android.os.Build
-import java.text.SimpleDateFormat
-import java.util.*
 
 class StepBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -66,15 +64,27 @@ class StepCounterService : Service(), SensorEventListener {
 
     override fun onSensorChanged(event: SensorEvent) {
         val store = prefs(this)
-        val day = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        // A batched event can arrive after midnight for a step taken yesterday.
+        val age = (android.os.SystemClock.elapsedRealtimeNanos() - event.timestamp) / 1_000_000
+        val day = StepSync.day(System.currentTimeMillis() - age.coerceAtLeast(0))
         val editor = store.edit()
         val delta = if (event.sensor.type == Sensor.TYPE_STEP_COUNTER) {
             val count = event.values[0].toInt()
             val previous = store.getInt("last", count)
-            editor.putInt("last", count)
-            if (count < previous) count else count - previous
+            val previousDay = store.getString("lastDay", null)
+            editor.putInt("last", count).putString("lastDay", day)
+            when {
+                count < previous -> count
+                previousDay != null && day != previousDay -> {
+                    // Never carry an unobserved interval across midnight.
+                    // A cumulative sensor cannot split that interval by date.
+                    (count - previous).coerceAtMost(1)
+                }
+                else -> count - previous
+            }
         } else 1
-        editor.putInt(day, store.getInt(day, 0) + delta).apply()
+        StepSync.record(this, day, delta)
+        editor.apply()
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
