@@ -1,7 +1,8 @@
 # DesiFit health check
 
 The scheduled Worker calls `https://desifit-86xs.onrender.com/health` once every
-four minutes, including overnight (360 requests per day). It has no public
+four minutes from 07:00 through 22:56 IST (240 requests per day).
+At 23:00 IST automatic pings stop until the next morning. It has no public
 HTTP handler and sends no user data. It uses the hosting account's quota.
 The phone uploads steps independently of this schedule.
 
