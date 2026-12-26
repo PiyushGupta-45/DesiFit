@@ -282,7 +282,7 @@ class _AddWorkoutSheetState extends State<AddWorkoutSheet> {
         .where((e) =>
             (selectedCategories.isEmpty ||
                 selectedCategories.contains(e.category)) &&
-            e.name.toLowerCase().contains(exerciseQuery.trim().toLowerCase()))
+            matchesExercise(e, exerciseQuery))
         .toList();
 
     return SingleChildScrollView(

@@ -377,6 +377,76 @@ final List<FoodItem> indianFoods = [
   _f('Coconut Water', 'नारियल पानी', '1 glass (250 ml)', 'Drinks', 45, 0.5, 10, 0.2, 0, _raw),
   _f('Sattu Drink', 'सत्तू शरबत', '1 glass (250 ml)', 'Drinks', 170, 8, 30, 2, 0, _raw),
   _f('Whey Protein', 'व्हे प्रोटीन', '1 scoop (30 g)', 'Drinks', 120, 24, 3, 1.5, 0, _raw),
+  // Typical servings. Sugar, fruit and dairy amounts vary by recipe.
+  _f('Cola', 'कोला', '1 glass (250 ml)', 'Cold Drinks', 105, 0, 26.3, 0, 0, _raw),
+  _f('Zero Sugar Cola', 'डाइट कोला', '1 glass (250 ml)', 'Cold Drinks', 0, 0, 0, 0, 0, _raw),
+  _f('Lemon Lime Soda', 'नींबू सोडा', '1 glass (250 ml)', 'Cold Drinks', 105, 0, 26, 0, 0, _raw),
+  _f('Orange Soda', 'ऑरेंज सोडा', '1 glass (250 ml)', 'Cold Drinks', 115, 0, 29, 0, 0, _raw),
+  _f('Clear Soda Water', 'सादा सोडा', '1 glass (250 ml)', 'Cold Drinks', 0, 0, 0, 0, 0, _raw),
+  _f('Fresh Lime Soda (Sweet)', 'मीठा नींबू सोडा', '1 glass (250 ml)', 'Cold Drinks', 80, 0, 20, 0, 0, _raw),
+  _f('Fresh Lime Soda (Salted)', 'नमकीन नींबू सोडा', '1 glass (250 ml)', 'Cold Drinks', 6, 0, 1.5, 0, 0, _raw),
+  _f('Masala Soda', 'मसाला सोडा', '1 glass (250 ml)', 'Cold Drinks', 75, 0, 19, 0, 0, _raw),
+  _f('Energy Drink', 'एनर्जी ड्रिंक', '1 glass (250 ml)', 'Cold Drinks', 112, 0, 28, 0, 0, _raw),
+  _f('Sports Drink', 'स्पोर्ट्स ड्रिंक', '1 glass (250 ml)', 'Cold Drinks', 60, 0, 15, 0, 0, _raw),
+  _f('Mango Fruit Drink', 'आम का पेय', '1 glass (250 ml)', 'Cold Drinks', 150, 0, 37.5, 0, 0, _raw),
+  _f('Lemon Iced Tea', 'लेमन आइस टी', '1 glass (250 ml)', 'Cold Drinks', 85, 0, 21, 0, 0, _raw),
+  _f('Banana Milkshake', 'केला शेक', '1 glass (250 ml)', 'Shakes', 230, 8, 38, 5, 0, _raw),
+  _f('Mango Milkshake', 'आम शेक', '1 glass (250 ml)', 'Shakes', 220, 7, 36, 5, 0, _raw),
+  _f('Chocolate Milkshake', 'चॉकलेट शेक', '1 glass (250 ml)', 'Shakes', 270, 8, 39, 9, 0, _raw),
+  _f('Strawberry Milkshake', 'स्ट्रॉबेरी शेक', '1 glass (250 ml)', 'Shakes', 210, 7, 34, 5, 0, _raw),
+  _f('Vanilla Milkshake', 'वनीला शेक', '1 glass (250 ml)', 'Shakes', 250, 7, 35, 9, 0, _raw),
+  _f('Oreo Milkshake', 'ओरियो शेक', '1 glass (250 ml)', 'Shakes', 330, 8, 46, 13, 0, _raw),
+  _f('Dry Fruit Milkshake', 'ड्राई फ्रूट शेक', '1 glass (250 ml)', 'Shakes', 310, 10, 34, 15, 0, _raw),
+  _f('Dates Milkshake', 'खजूर शेक', '1 glass (250 ml)', 'Shakes', 255, 8, 42, 6, 0, _raw),
+  _f('Peanut Butter Banana Shake', 'पीनट बटर केला शेक', '1 glass (250 ml)', 'Shakes', 325, 12, 40, 13, 0, _raw),
+  _f('Oats Banana Shake', 'ओट्स केला शेक', '1 glass (250 ml)', 'Shakes', 285, 10, 45, 7, 0, _raw),
+  _f('Whey Protein Shake (Water)', 'प्रोटीन शेक पानी में', '1 glass (250 ml)', 'Shakes', 120, 24, 3, 1.5, 0, _raw),
+  _f('Whey Protein Shake (Milk)', 'प्रोटीन शेक दूध में', '1 glass (250 ml)', 'Shakes', 240, 30, 13, 8, 0, _raw),
+  _f('Chikoo Milkshake', 'चीकू शेक', '1 glass (250 ml)', 'Shakes', 238, 7, 39, 6, 0, _raw),
+  _f('Oats Protein Shake', 'ओट्स प्रोटीन शेक', '1 glass (250 ml)', 'Shakes', 310, 30, 34, 6, 0, _raw),
+  _f('Banana Yogurt Smoothie', 'केला दही स्मूदी', '1 glass (250 ml)', 'Smoothies', 190, 7, 34, 3, 0, _raw),
+  _f('Mango Yogurt Smoothie', 'आम दही स्मूदी', '1 glass (250 ml)', 'Smoothies', 175, 7, 30, 3, 0, _raw),
+  _f('Mixed Berry Smoothie', 'बेरी स्मूदी', '1 glass (250 ml)', 'Smoothies', 155, 6, 26, 3, 0, _raw),
+  _f('Strawberry Banana Smoothie', 'स्ट्रॉबेरी केला स्मूदी', '1 glass (250 ml)', 'Smoothies', 180, 6, 33, 2.5, 0, _raw),
+  _f('Green Spinach Apple Smoothie', 'पालक सेब स्मूदी', '1 glass (250 ml)', 'Smoothies', 105, 2, 23, 0.5, 0, _raw),
+  _f('Avocado Smoothie', 'एवोकाडो स्मूदी', '1 glass (250 ml)', 'Smoothies', 235, 5, 20, 15, 0, _raw),
+  _f('Peanut Butter Oats Smoothie', 'पीनट बटर ओट्स स्मूदी', '1 glass (250 ml)', 'Smoothies', 305, 11, 36, 13, 0, _raw),
+  _f('Pineapple Coconut Smoothie', 'अनानास नारियल स्मूदी', '1 glass (250 ml)', 'Smoothies', 210, 3, 31, 8, 0, _raw),
+  _f('Chocolate Protein Smoothie', 'चॉकलेट प्रोटीन स्मूदी', '1 glass (250 ml)', 'Smoothies', 250, 25, 24, 6, 0, _raw),
+  _f('Papaya Smoothie', 'पपीता स्मूदी', '1 glass (250 ml)', 'Smoothies', 150, 5, 26, 3, 0, _raw),
+  _f('Orange Juice', 'संतरे का रस', '1 glass (250 ml)', 'Juices', 112, 1.7, 26, 0.5, 0, _raw),
+  _f('Sweet Lime Juice (Mosambi)', 'मौसंबी का रस', '1 glass (250 ml)', 'Juices', 105, 1, 25, 0, 0, _raw),
+  _f('Apple Juice', 'सेब का रस', '1 glass (250 ml)', 'Juices', 115, 0.3, 28, 0.3, 0, _raw),
+  _f('Pomegranate Juice (Anar)', 'अनार का रस', '1 glass (250 ml)', 'Juices', 135, 0.5, 33, 0.5, 0, _raw),
+  _f('Pineapple Juice', 'अनानास का रस', '1 glass (250 ml)', 'Juices', 132, 1, 32, 0.3, 0, _raw),
+  _f('Watermelon Juice', 'तरबूज का रस', '1 glass (250 ml)', 'Juices', 75, 1.5, 18, 0.3, 0, _raw),
+  _f('Sugarcane Juice (Ganne ka Ras)', 'गन्ने का रस', '1 glass (250 ml)', 'Juices', 180, 0, 45, 0, 0, _raw),
+  _f('Carrot Juice', 'गाजर का रस', '1 glass (250 ml)', 'Juices', 100, 2, 23, 0.4, 0, _raw),
+  _f('Beetroot Juice', 'चुकंदर का रस', '1 glass (250 ml)', 'Juices', 105, 3, 22, 0.5, 0, _raw),
+  _f('Mixed Fruit Juice', 'मिक्स फ्रूट जूस', '1 glass (250 ml)', 'Juices', 125, 1, 30, 0.2, 0, _raw),
+  _f('Grape Juice', 'अंगूर का रस', '1 glass (250 ml)', 'Juices', 150, 1, 36, 0.3, 0, _raw),
+  _f('Tomato Juice', 'टमाटर का रस', '1 glass (250 ml)', 'Juices', 43, 2, 9, 0.4, 0, _raw),
+  _f('Water', 'पानी', '1 glass (250 ml)', 'Drinks', 0, 0, 0, 0, 0, _raw),
+  _f('Nimbu Pani (Shikanji)', 'शिकंजी', '1 glass (250 ml)', 'Drinks', 82, 0, 20, 0, 0, _raw),
+  _f('Aam Panna', 'आम पन्ना', '1 glass (250 ml)', 'Drinks', 115, 0.5, 28, 0, 0, _raw),
+  _f('Jaljeera', 'जलजीरा', '1 glass (250 ml)', 'Drinks', 35, 0.5, 8, 0, 0, _raw),
+  _f('Rose Sharbat', 'गुलाब शरबत', '1 glass (250 ml)', 'Drinks', 120, 0, 30, 0, 0, _raw),
+  _f('Mango Lassi', 'आम लस्सी', '1 glass (250 ml)', 'Drinks', 230, 7, 39, 5, 0, _raw),
+  _f('Salted Lassi', 'नमकीन लस्सी', '1 glass (250 ml)', 'Drinks', 125, 7, 10, 6, 0, _raw),
+  _f('Badam Milk', 'बादाम दूध', '1 glass (250 ml)', 'Drinks', 225, 9, 25, 10, 0, _raw),
+  _f('Thandai', 'ठंडाई', '1 glass (250 ml)', 'Drinks', 245, 8, 29, 11, 0, _raw),
+  _f('Turmeric Milk (Haldi Doodh)', 'हल्दी दूध', '1 glass (250 ml)', 'Drinks', 155, 8, 13, 8, 0, _raw),
+  _f('Soy Milk (Unsweetened)', 'सोया दूध', '1 glass (250 ml)', 'Drinks', 85, 8, 4, 4, 0, _raw),
+  _f('Almond Milk (Unsweetened)', 'बादाम का दूध', '1 glass (250 ml)', 'Drinks', 35, 1, 1, 3, 0, _raw),
+  _f('Cold Coffee', 'कोल्ड कॉफी', '1 glass (250 ml)', 'Drinks', 185, 6, 27, 6, 0, _raw),
+  _f('Cold Coffee with Ice Cream', 'आइसक्रीम कोल्ड कॉफी', '1 glass (250 ml)', 'Drinks', 285, 8, 38, 11, 0, _raw),
+  _f('Black Coffee', 'ब्लैक कॉफी', '1 cup (200 ml)', 'Drinks', 2, 0.3, 0, 0, 0, _raw),
+  _f('Milk Coffee (Sweetened)', 'दूध कॉफी', '1 cup (200 ml)', 'Drinks', 110, 4, 15, 4, 0, _raw),
+  _f('Cappuccino', 'कैपुचीनो', '1 cup (200 ml)', 'Drinks', 85, 5, 8, 3.5, 0, _raw),
+  _f('Cafe Latte', 'लाटे', '1 glass (250 ml)', 'Drinks', 135, 7, 12, 6, 0, _raw),
+  _f('Green Tea', 'ग्रीन टी', '1 cup (200 ml)', 'Drinks', 2, 0, 0.5, 0, 0, _raw),
+  _f('Black Tea (Unsweetened)', 'काली चाय', '1 cup (200 ml)', 'Drinks', 2, 0, 0.5, 0, 0, _raw),
+  _f('Hot Chocolate', 'हॉट चॉकलेट', '1 glass (250 ml)', 'Drinks', 210, 8, 31, 6, 0, _raw),
   
   // ── Sandwiches & burgers
   _f('Veg Sandwich', 'वेज सैंडविच', '2 slices (120 g)', 'Snack', 280, 8, 38, 10, 0.3, _tiffin, CookStyle.tawa),
@@ -485,6 +555,11 @@ final List<FoodItem> indianFoods = [
   _f('Ghee', 'घी', '1 tsp (5 g)', 'Fats', 45, 0, 0, 5, 0, _raw),
 ];
 
+const drinkCategories = ['Drinks', 'Cold Drinks', 'Shakes', 'Smoothies', 'Juices'];
+
+bool isDrink(FoodItem food) => drinkCategories.contains(food.cat) ||
+    (food.cat == 'Dairy' && food.unit.contains('ml'));
+
 List<FoodItem> searchFoods(String q, {List<FoodItem> extra = const []}) {
   // Remote catalogue entries win over offline defaults with the same name.
   final seen = <String>{};
@@ -493,10 +568,18 @@ List<FoodItem> searchFoods(String q, {List<FoodItem> extra = const []}) {
       .toList();
   final s = q.trim().toLowerCase();
   if (s.isEmpty) return all;
+  final compact = s.replaceAll(' ', '');
+  if (const ['drink', 'drinks', 'beverage', 'beverages', 'liquid', 'liquids']
+      .contains(compact)) return all.where(isDrink).toList();
+  if (compact == 'coldrink' || compact == 'coldrinks' ||
+      compact == 'colddrink' || compact == 'colddrinks' ||
+      compact == 'softdrink' || compact == 'softdrinks') {
+    return all.where((f) => f.cat == 'Cold Drinks').toList();
+  }
   return all
       .where((f) =>
-          f.name.toLowerCase().contains(s) ||
-          f.hindi.contains(s) ||
+          f.name.toLowerCase().replaceAll(' ', '').contains(compact) ||
+          f.hindi.toLowerCase().contains(s) ||
           f.cat.toLowerCase().contains(s))
       .toList();
 }

@@ -321,8 +321,8 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
   bool _refreshingCatalogue = false;
 
   static const cats = [
-    'All', 'Bread', 'Rice', 'Dal', 'Sabzi', 'Non-veg', 'Tiffin', 'Snack',
-    'Dairy', 'Drinks', 'Sweet', 'Fruit', 'Ingredients'
+    'All', 'Drinks', 'Bread', 'Rice', 'Dal', 'Sabzi', 'Non-veg', 'Tiffin', 'Snack',
+    'Dairy', 'Sweet', 'Fruit', 'Ingredients', 'Cold Drinks', 'Shakes', 'Smoothies', 'Juices'
   ];
 
   @override
@@ -427,7 +427,11 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
     final customFoods = app.customFoods;
     final remoteFoods = app.catalogFoods;
     var list = searchFoods(query, extra: [...customFoods, ...remoteFoods]);
-    if (cat != 'All') list = list.where((f) => f.cat == cat).toList();
+    if (cat == 'Drinks') {
+      list = list.where(isDrink).toList();
+    } else if (cat != 'All') {
+      list = list.where((f) => f.cat == cat).toList();
+    }
     return Column(
       key: const ValueKey('search'),
       children: [

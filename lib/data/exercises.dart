@@ -4,539 +4,424 @@ class Exercise {
   final double met; // Compendium of Physical Activities (moderate effort)
   final bool gym;
   final String category;
+  final String aliases;
   const Exercise(this.name, this.emoji, this.met,
-      {this.gym = false, this.category = 'Other'});
+      {this.gym = false, required this.category, this.aliases = ''});
 }
 
-const _baseExercises = <Exercise>[
-  Exercise('Brisk Walk', '🚶', 4.3),
-  Exercise('Morning Walk', '🌄', 3.5),
-  Exercise('Jogging', '🏃', 7.0),
-  Exercise('Running', '💨', 9.8),
-  Exercise('Cycling', '🚴', 7.5),
-  Exercise('Swimming', '🏊', 6.0),
-  Exercise('Yoga', '🧘', 2.5),
-  Exercise('Surya Namaskar', '🌞', 3.3),
-  Exercise('Weight Training', '🏋️', 5.0),
-  Exercise('Bodyweight / Calisthenics', '🤸', 4.5),
-  Exercise('HIIT', '⚡', 8.0),
-  Exercise('Skipping Rope', '🪢', 11.8),
-  Exercise('Zumba / Dance', '💃', 6.5),
-  Exercise('Badminton', '🏸', 5.5),
-  Exercise('Cricket', '🏏', 4.8),
-  Exercise('Football', '⚽', 8.0),
-  Exercise('Kabaddi', '🤼', 7.0),
-  Exercise('Stair Climbing', '🪜', 8.0),
-  Exercise('Pilates / Stretching', '🧎', 3.0),
-  Exercise('Household Work', '🧹', 3.3),
-  // Gym / strength training
-  Exercise('Treadmill Walk', '🏃', 4.3, gym: true),
-  Exercise('Treadmill Run', '🏃', 9.8, gym: true),
-  Exercise('Incline Treadmill', '⛰️', 6.0, gym: true),
-  Exercise('Cross Trainer / Elliptical', '🦵', 5.0, gym: true),
-  Exercise('Rowing Machine', '🚣', 7.0, gym: true),
-  Exercise('Stationary Bike', '🚴', 6.8, gym: true),
-  Exercise('Bench Press', '🏋️', 5.0, gym: true),
-  Exercise('Chest Press', '💪', 5.0, gym: true),
-  Exercise('Lat Pulldown', '🏋️', 4.5, gym: true),
-  Exercise('Seated Cable Row', '💪', 4.5, gym: true),
-  Exercise('Shoulder Press', '🏋️', 5.0, gym: true),
-  Exercise('Bicep Curls', '💪', 3.5, gym: true),
-  Exercise('Tricep Pushdown', '💪', 3.5, gym: true),
-  Exercise('Barbell Squats', '🏋️', 6.0, gym: true),
-  Exercise('Deadlift', '🏋️', 6.0, gym: true),
-  Exercise('Leg Press', '🦵', 5.0, gym: true),
-  Exercise('Leg Extension / Curl', '🦵', 4.0, gym: true),
-  Exercise('Push-ups', '💪', 3.8, gym: true),
-  Exercise('Pull-ups / Chin-ups', '🏋️', 8.0, gym: true),
-  Exercise('Plank / Core Workout', '🧘', 3.5, gym: true),
-  Exercise('Burpees', '⚡', 8.0, gym: true),
-  Exercise('Lunges', '🦵', 5.0, gym: true),
-  Exercise('Romanian Deadlift', '🏋️', 5.5, gym: true),
-  Exercise('Hip Thrust', '🏋️', 5.0, gym: true),
-  Exercise('Calf Raises', '🦵', 3.5, gym: true),
-  Exercise('Cable Fly', '💪', 4.0, gym: true),
-  Exercise('Pec Deck', '💪', 4.0, gym: true),
-  Exercise('Lateral Raises', '💪', 3.5, gym: true),
-  Exercise('Kettlebell Workout', '🏋️', 6.0, gym: true),
-  Exercise('Battle Ropes', '〰️', 8.0, gym: true),
-  Exercise('Functional Training', '🤸', 6.0, gym: true),
-  Exercise('Box Jumps', '⬆️', 8.0, gym: true),
-  Exercise('Spin Class', '🚴', 8.5, gym: true),
-];
-
-
-/// Exercise names supplied for the gym library. Search keeps this large list easy
-/// to use while the MET estimate drives the same weight-based calorie formula.
-const _pastedExerciseNames = <String>[
-  "21s biceps curls",
-  "45-degree back extension",
-  "45-degree back extension (hip-focused)",
-  "45-degree hip extension",
-  "Ab machine crunches",
-  "Ab wheel rollout",
-  "Air bike",
-  "Alternating dumbbell curl",
-  "Ankle circles",
-  "Arm circles",
-  "Arnold press",
-  "Assisted dips",
-  "Assisted or bodyweight dips (chest-focused)",
-  "Assisted pull-ups",
-  "Band external rotation",
-  "Band pull-aparts",
-  "Banded dorsiflexion",
-  "Banded lateral walks",
-  "Barbell back squat",
-  "Barbell bench press",
-  "Barbell bent-over row",
-  "Barbell hip thrust",
-  "Barbell holds",
-  "Barbell shrugs",
-  "Barbell wrist curls",
-  "Battle ropes",
-  "Bayesian cable curl",
-  "Bear crawl",
-  "Bear crawls",
-  "Behind-the-back shrugs",
-  "Behind-the-back wrist curls",
-  "Bench dips",
-  "Bent-over dumbbell reverse fly",
-  "Bicycle crunches",
-  "Bird dog",
-  "Bird dogs",
-  "Body saw",
-  "Bodyweight squats",
-  "Brisk walking",
-  "Bulgarian split squat",
-  "Bulgarian split squats",
-  "Butt kicks",
-  "Cable chest fly",
-  "Cable crunches",
-  "Cable curl",
-  "Cable external rotation",
-  "Cable front raise",
-  "Cable glute kickback",
-  "Cable internal rotation",
-  "Cable lateral raise",
-  "Cable pronation and supination",
-  "Cable pull-through",
-  "Cable reverse fly",
-  "Cable serratus punches",
-  "Cable shrugs",
-  "Cable woodchoppers",
-  "Cable wrist curls",
-  "Calf raises on a step",
-  "Calf stretch",
-  "Captain's chair knee raises",
-  "Cat-cow",
-  "Chest doorway stretch",
-  "Chest-supported rear-delt raise",
-  "Chest-supported row",
-  "Chin-ups",
-  "Clamshells",
-  "Clean and press",
-  "Close-grip bench press",
-  "Close-grip EZ-bar curl",
-  "Close-grip lat pulldown",
-  "Close-grip push-ups",
-  "Concentration curl",
-  "Conventional deadlift",
-  "Copenhagen plank",
-  "Cossack squats",
-  "Cross-body hammer curls",
-  "Crunches",
-  "Cycling",
-  "Dead bug",
-  "Dead bugs",
-  "Dead hangs",
-  "Decline bench press",
-  "Decline crunches",
-  "Decline dumbbell press",
-  "Decline push-ups",
-  "Diamond push-ups",
-  "Donkey calf raises",
-  "Drag curl",
-  "Dumbbell bench press",
-  "Dumbbell curl",
-  "Dumbbell floor press",
-  "Dumbbell fly",
-  "Dumbbell hip thrust",
-  "Dumbbell lateral raise",
-  "Dumbbell pronation",
-  "Dumbbell Romanian deadlift",
-  "Dumbbell shoulder press",
-  "Dumbbell shrugs",
-  "Dumbbell supination",
-  "Dumbbell wrist curls",
-  "Easy treadmill walk",
-  "Elliptical trainer",
-  "EZ-bar curl",
-  "EZ-bar skull crushers",
-  "Face pulls",
-  "Farmer's carries",
-  "Farmer's carry",
-  "Farmer's walk",
-  "Fire hydrants",
-  "Forward lunges",
-  "Four-way neck resistance with a band or harness",
-  "Frog pumps",
-  "Front dumbbell raise",
-  "Front plank",
-  "Front squat",
-  "Gentle wrist mobility",
-  "Glute bridge",
-  "Glute bridges",
-  "Glute-ham raise",
-  "Goblet squat",
-  "Good mornings",
-  "Hack squat",
-  "Hammer curls",
-  "Hammer rotations",
-  "Hamstring stretch",
-  "Hand gripper squeezes",
-  "Hanging knee raises",
-  "Hanging leg raises",
-  "Hanging oblique knee raises",
-  "Heavy dumbbell holds",
-  "Heel touches",
-  "Heel walking",
-  "Heel-elevated squat",
-  "High cable curl",
-  "High cable rows",
-  "High knees",
-  "High-to-low cable fly",
-  "High-to-low cable rotations",
-  "Hiking",
-  "Hip circles",
-  "Hip flexor stretch",
-  "Hollow holds",
-  "Hollow-body hold",
-  "Incline barbell press",
-  "Incline dumbbell curl",
-  "Incline dumbbell press",
-  "Incline machine chest press",
-  "Incline push-ups",
-  "Incline Smith machine press",
-  "Incline treadmill walking",
-  "Incline triceps extension",
-  "Inverted row",
-  "Inverted rows",
-  "Jackknife sit-ups",
-  "JM press",
-  "Jogging",
-  "Jogging outdoors",
-  "Jump rope",
-  "Jump squats",
-  "Jumping jacks",
-  "Kettlebell deadlift",
-  "Kettlebell swings",
-  "Kneeling cable leg curl",
-  "Landmine rotations",
-  "Lat pulldown",
-  "Lat stretch",
-  "Lateral lunges",
-  "Lateral step-ups",
-  "Leaning cable lateral raise",
-  "Leg extension",
-  "Leg press",
-  "Leg press calf raises",
-  "Leg raises",
-  "Leg swings",
-  "Light band pull-aparts",
-  "Low-to-high cable fly",
-  "Low-to-high cable rotations",
-  "Low-trap raises",
-  "Lunges",
-  "Lying dumbbell triceps extension",
-  "Lying leg curl",
-  "Lying leg raises",
-  "Machine biceps curl",
-  "Machine chest press",
-  "Machine glute kickback",
-  "Machine lateral raise",
-  "Machine row",
-  "Machine shoulder press",
-  "Meadows row",
-  "Medicine-ball chest pass",
-  "Medicine-ball slams",
-  "Mountain climbers",
-  "Neck extension",
-  "Neck flexion",
-  "Neck isometric holds",
-  "Neck lateral flexion",
-  "Neutral-grip pulldown",
-  "Neutral-grip pull-ups",
-  "Nordic hamstring curl",
-  "One-arm dumbbell row",
-  "Overhead cable triceps extension",
-  "Pallof press",
-  "Parallel-bar dips",
-  "Partial lateral raises (controlled)",
-  "Pec deck fly",
-  "Plank shoulder taps",
-  "Planks",
-  "Plate front raise",
-  "Plate pinches",
-  "Power cleans",
-  "Preacher curl",
-  "Prone T-raises",
-  "Prone W-raises",
-  "Prone Y-raises",
-  "Pull-ups",
-  "Push-up plus",
-  "Push-ups",
-  "Rack pull",
-  "Rear-delt machine fly",
-  "Recumbent cycling",
-  "Reverse barbell curls",
-  "Reverse cable curls",
-  "Reverse crunches",
-  "Reverse EZ-bar curls",
-  "Reverse hyperextension",
-  "Reverse lunges",
-  "Reverse pec deck",
-  "Reverse wrist curls",
-  "Reverse-grip pushdown",
-  "Romanian deadlift",
-  "Rope hammer curls",
-  "Rope triceps pushdown",
-  "Rowing machine",
-  "Running",
-  "Russian twists",
-  "Sandbag carries",
-  "Scapular push-ups",
-  "Seated cable row",
-  "Seated calf raises",
-  "Seated dumbbell curl",
-  "Seated dumbbell overhead extension",
-  "Seated hip abductor machine",
-  "Seated hip adductor machine",
-  "Seated lateral raise",
-  "Seated leg curl",
-  "Seated shoulder press",
-  "Serratus punches",
-  "Shadow boxing",
-  "Shoulder controlled rotations",
-  "Side bends on cable",
-  "Side bends with dumbbells",
-  "Side plank",
-  "Side planks",
-  "Side-lying hip adduction",
-  "Side-lying leg raises",
-  "Single-arm cable pushdown",
-  "Single-arm overhead cable extension",
-  "Single-leg calf raises",
-  "Single-leg extension",
-  "Single-leg glute bridge",
-  "Single-leg glute bridge with band",
-  "Single-leg Romanian deadlift",
-  "Single-leg squats (progressions)",
-  "Sissy squat",
-  "Sit-ups",
-  "Ski ergometer",
-  "Sled pull",
-  "Sled push",
-  "Smith machine bench press",
-  "Smith machine calf raises",
-  "Smith machine hip thrust",
-  "Smith machine row",
-  "Smith machine shrugs",
-  "Smith machine squat",
-  "Snatch variations",
-  "Spanish squat",
-  "Spider curl",
-  "Split squats",
-  "Sports such as badminton or football",
-  "Stability-ball rollout",
-  "Stair climber / stepper",
-  "Standard push-ups",
-  "Standing barbell curl",
-  "Standing cable hip abduction",
-  "Standing cable hip adduction",
-  "Standing calf raises",
-  "Standing overhead press",
-  "Standing single-leg curl",
-  "Stationary cycling",
-  "Stationary cycling at low resistance",
-  "Step-ups",
-  "Stiff-leg deadlift",
-  "Straight-arm cable pulldown",
-  "Straight-bar pushdown",
-  "Suitcase carry",
-  "Sumo squat",
-  "Superman",
-  "Swimming",
-  "T-bar row",
-  "Thoracic rotations",
-  "Thrusters",
-  "Tibialis raise machine",
-  "Tibialis raises against a wall",
-  "Toe raises",
-  "Toe touches",
-  "Towel hangs",
-  "Trap-3 raises",
-  "Trap-bar deadlift",
-  "Treadmill walking",
-  "Turkish get-up",
-  "Underhand pulldown",
-  "Upright rows",
-  "V-bar pushdown",
-  "V-ups",
-  "Walking",
-  "Walking lunges",
-  "Wall push-ups",
-  "Wall sit",
-  "Wall sits",
-  "Wall slides",
-  "Weighted push-ups",
-  "Wide-grip barbell curl",
-  "Wide-grip push-ups",
-  "Wide-stance leg press",
-  "Windshield wipers",
-  "World's greatest stretch",
-  "Wrist curls",
-  "Wrist roller",
-  "Wrist-to-elbow cable curls",
-  "Zottman curls",
-];
-
-final List<Exercise> exercises = _deduplicateExercises([
-  for (final exercise in _baseExercises)
-    Exercise(exercise.name, exercise.emoji, exercise.met,
-        gym: exercise.gym, category: _exerciseCategory(exercise.name)),
-  for (final name in _pastedExerciseNames)
-    Exercise(name, _exerciseEmoji(name), _estimatedMet(name),
-        gym: true, category: _exerciseCategory(name)),
-]);
-
+// Each movement has one primary category. Alternate names are search-only.
 const exerciseCategories = <String>[
-  'Chest', 'Back', 'Shoulders', 'Traps', 'Biceps', 'Triceps',
-  'Forearms & Grip', 'Quads', 'Hamstrings', 'Glutes', 'Calves',
-  'Core & Abs', 'Neck', 'Full Body', 'Cardio', 'Mobility & Recovery', 'Sports',
+  'Cardio',
+  'Sports',
+  'Chest',
+  'Back',
+  'Shoulders',
+  'Traps',
+  'Biceps',
+  'Triceps',
+  'Forearms & Grip',
+  'Quads',
+  'Hamstrings',
+  'Glutes',
+  'Calves',
+  'Core & Abs',
+  'Neck',
+  'Full Body',
+  'Mobility & Recovery',
 ];
 
-String _exerciseCategory(String name) {
-  final value = name.toLowerCase();
-  if (value.contains('walk') || value.contains('run') || value.contains('jog') ||
-      value.contains('cycling') || value.contains('bike') || value.contains('swim') ||
-      value.contains('elliptical') || value.contains('rower') || value.contains('ski erg') ||
-      value.contains('stair climber') || value.contains('jump rope')) return 'Cardio';
-  if (value.contains('badminton') || value.contains('cricket') || value.contains('football') ||
-      value.contains('kabaddi')) return 'Sports';
-  if (value.contains('stretch') || value.contains('mobility') || value.contains('cat-cow') ||
-      value.contains('arm circles') || value.contains('hip circles') || value.contains('ankle circles') ||
-      value.contains('leg swings') || value.contains('yoga')) return 'Mobility & Recovery';
-  if (value.contains('neck')) return 'Neck';
-  if (value.contains('curl') || value.contains('bicep') || value.contains('zottman') ||
-      value.contains('bayesian') || value.contains('concentration')) return 'Biceps';
-  if (value.contains('tricep') || value.contains('pushdown') || value.contains('skull') ||
-      value.contains('jm press')) return 'Triceps';
-  if (value.contains('shrug') || value.contains('upright row') || value.contains('trap-')) return 'Traps';
-  if (value.contains('wrist') || value.contains('grip') || value.contains('farmer') ||
-      value.contains('hang') || value.contains('pronation') || value.contains('supination') ||
-      value.contains('pinch')) return 'Forearms & Grip';
-  if (value.contains('shoulder') || value.contains('delt') || value.contains('lateral raise') ||
-      value.contains('arnold') || value.contains('face pull') || value.contains('rotator')) return 'Shoulders';
-  if (value.contains('bench') || value.contains('chest') || value.contains('pec') ||
-      value.contains('cable fly') || value.contains('dumbbell fly')) return 'Chest';
-  if (value.contains('pulldown') || value.contains('pull-up') || value.contains('chin-up') ||
-      value.contains(' row') || value.startsWith('row') || value.contains('back extension') ||
-      value.contains('superman')) return 'Back';
-  if (value.contains('calf') || value.contains('tibialis') || value.contains('toe raise')) return 'Calves';
-  if (value.contains('hamstring') || value.contains('leg curl') || value.contains('romanian') ||
-      value.contains('good morning') || value.contains('nordic')) return 'Hamstrings';
-  if (value.contains('glute') || value.contains('hip thrust') || value.contains('kickback') ||
-      value.contains('frog pump')) return 'Glutes';
-  if (value.contains('squat') || value.contains('leg press') || value.contains('lunge') ||
-      value.contains('leg extension') || value.contains('step-up')) return 'Quads';
-  if (value.contains('crunch') || value.contains('plank') || value.contains('sit-up') ||
-      value.contains('leg raise') || value.contains('core') || value.contains('russian twist') ||
-      value.contains('pallof') || value.contains('dead bug')) return 'Core & Abs';
-  if (value.contains('deadlift') || value.contains('kettlebell') || value.contains('sled') ||
-      value.contains('battle rope') || value.contains('clean') || value.contains('snatch') ||
-      value.contains('thruster') || value.contains('burpee')) return 'Full Body';
-  return 'Full Body';
-}
+const exercises = <Exercise>[
+  // Cardio
+  Exercise("Air Bike", '🏃', 6.8, category: 'Cardio', gym: true),
+  Exercise("Brisk Walk", '🚶', 4.3, category: 'Cardio'),
+  Exercise("Butt Kicks", '🏃', 6, category: 'Cardio', gym: true),
+  Exercise("Cycling", '🚴', 7.5, category: 'Cardio'),
+  Exercise("Dance", '🏃', 6.5, category: 'Cardio'),
+  Exercise("Elliptical Trainer", '🦵', 5.0, category: 'Cardio', gym: true, aliases: 'cross trainer'),
+  Exercise("High Knees", '🏃', 6, category: 'Cardio', gym: true),
+  Exercise("HIIT", '⚡', 8.0, category: 'Cardio'),
+  Exercise("Hiking", '🏃', 6, category: 'Cardio', gym: true),
+  Exercise("Incline Treadmill Walk", '⛰️', 6.0, category: 'Cardio', gym: true),
+  Exercise("Jogging", '🏃', 7.0, category: 'Cardio', aliases: 'outdoor jogging'),
+  Exercise("Jumping Jacks", '🏃', 6, category: 'Cardio', gym: true),
+  Exercise("Low-Resistance Stationary Cycling", '🏃', 3.5, category: 'Cardio', gym: true),
+  Exercise("Mountain Climbers", '🏃', 6, category: 'Cardio', gym: true),
+  Exercise("Recumbent Cycling", '🏃', 6.8, category: 'Cardio', gym: true),
+  Exercise("Rowing Machine", '🚣', 7.0, category: 'Cardio', gym: true),
+  Exercise("Running", '💨', 9.8, category: 'Cardio'),
+  Exercise("Ski Ergometer", '🏃', 6, category: 'Cardio', gym: true),
+  Exercise("Skipping Rope", '🪢', 11.8, category: 'Cardio', aliases: 'jump rope'),
+  Exercise("Spin Class", '🚴', 8.5, category: 'Cardio', gym: true),
+  Exercise("Stair Climbing", '🪜', 8.0, category: 'Cardio'),
+  Exercise("Stair Stepper", '🏃', 8.8, category: 'Cardio', gym: true, aliases: 'stair climber'),
+  Exercise("Stationary Bike", '🚴', 6.8, category: 'Cardio', gym: true, aliases: 'stationary cycling'),
+  Exercise("Swimming", '🏊', 6.0, category: 'Cardio'),
+  Exercise("Treadmill Run", '🏃', 9.8, category: 'Cardio', gym: true),
+  Exercise("Treadmill Walk", '🏃', 4.3, category: 'Cardio', gym: true),
+  Exercise("Walking", '🌄', 3.5, category: 'Cardio', aliases: 'morning walk'),
+  Exercise("Easy Treadmill Walk", '🏃', 3.5, category: 'Cardio', gym: true),
+  Exercise("Zumba", '💃', 6.5, category: 'Cardio'),
 
-List<Exercise> _deduplicateExercises(List<Exercise> source) {
-  final byName = <String, Exercise>{};
-  for (final exercise in source) {
-    byName.putIfAbsent(exercise.name.toLowerCase(), () => exercise);
-  }
-  return List.unmodifiable(byName.values);
-}
+  // Sports
+  Exercise("Badminton", '🏸', 5.5, category: 'Sports'),
+  Exercise("Cricket", '🏏', 4.8, category: 'Sports'),
+  Exercise("Football", '⚽', 8.0, category: 'Sports'),
+  Exercise("Kabaddi", '🤼', 7.0, category: 'Sports'),
+  Exercise("Shadow Boxing", '🥊', 6, category: 'Sports', gym: true),
 
-String _exerciseEmoji(String name) {
-  final value = name.toLowerCase();
-  if (value.contains('walk') || value.contains('run') || value.contains('jog')) {
-    return '🏃';
-  }
-  if (value.contains('cycle') || value.contains('bike')) return '🚴';
-  if (value.contains('core') || value.contains('plank') || value.contains('crunch')) {
-    return '🧘';
-  }
-  if (value.contains('stretch') || value.contains('mobility') || value.contains('yoga')) {
-    return '🤸';
-  }
-  return '🏋️';
-}
+  // Chest
+  Exercise("Assisted Chest Dips", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Barbell Bench Press", '🏋️', 5.0, category: 'Chest', gym: true),
+  Exercise("Bodyweight Chest Dips", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Cable Chest Fly", '💪', 4.0, category: 'Chest', gym: true, aliases: 'cable fly'),
+  Exercise("Decline Bench Press", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Decline Dumbbell Press", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Decline Push-Ups", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Dumbbell Bench Press", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Dumbbell Floor Press", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Dumbbell Fly", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("High-To-Low Cable Fly", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Incline Barbell Press", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Incline Dumbbell Press", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Incline Machine Chest Press", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Incline Push-Ups", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Incline Smith Machine Press", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Low-To-High Cable Fly", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Machine Chest Press", '💪', 5.0, category: 'Chest', gym: true),
+  Exercise("Pec Deck Fly", '💪', 4.0, category: 'Chest', gym: true),
+  Exercise("Push-Up Plus", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Push-ups", '💪', 3.8, category: 'Chest', gym: true),
+  Exercise("Smith Machine Bench Press", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Wall Push-Ups", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Weighted Push-Ups", '🏋️', 4.3, category: 'Chest', gym: true),
+  Exercise("Wide-Grip Push-Ups", '🏋️', 4.3, category: 'Chest', gym: true),
 
-double _estimatedMet(String name) {
-  final value = name.toLowerCase();
-  // Closest Adult Compendium activity values for cardio modalities.
-  if (value.contains('running')) return 9.8;
-  if (value.contains('jogging')) return 7.0;
-  if (value.contains('brisk walk')) return 4.8;
-  if (value.contains('walk')) return 3.5;
-  if (value.contains('jump rope')) return 12.3;
-  if (value.contains('cycling') || value.contains('bike')) return 6.8;
-  if (value.contains('rowing')) return 4.8;
-  if (value.contains('elliptical')) return 5.0;
-  if (value.contains('stair climber')) return 8.8;
-  if (value.contains('swim')) return 6.0;
-  if (value.contains('stretch') ||
-      value.contains('mobility') ||
-      value.contains('circles') ||
-      value.contains('cat-cow') ||
-      value.contains('wall slides')) {
-    return 2.3;
-  }
-  if (value.contains('run') ||
-      value.contains('jog') ||
-      value.contains('jump') ||
-      value.contains('rope') ||
-      value.contains('burpee') ||
-      value.contains('mountain climber') ||
-      value.contains('sled') ||
-      value.contains('battle rope') ||
-      value.contains('clean') ||
-      value.contains('snatch')) {
-    return 6.0;
-  }
-  if (value.contains('squat') ||
-      value.contains('deadlift') ||
-      value.contains('press') ||
-      value.contains('pull-up') ||
-      value.contains('chin-up') ||
-      value.contains('pulldown') ||
-      value.contains('bench') ||
-      value.contains('lunge') ||
-      value.contains('thruster') ||
-      value.contains('kettlebell')) {
-    return 4.3;
-  }
-  if (value.contains('plank') ||
-      value.contains('crunch') ||
-      value.contains('sit-up') ||
-      value.contains('leg raise') ||
-      value.contains('core')) {
-    return 3.5;
-  }
-  // 4.3 is the Compendium's multiple-resistance-exercise, 8–15 rep value.
-  return 4.3;
-}
+  // Back
+  Exercise("45-Degree Back Extension", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("Assisted Pull-Ups", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("Barbell Bent-Over Row", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("Chest-Supported Row", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("Chin-Ups", '🏋️', 8, category: 'Back', gym: true),
+  Exercise("Close-Grip Lat Pulldown", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("High Cable Rows", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("Inverted Row", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("Lat Pulldown", '🏋️', 4.5, category: 'Back', gym: true),
+  Exercise("Machine Row", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("Meadows Row", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("Neutral-Grip Pull-Ups", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("Neutral-Grip Pulldown", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("One-Arm Dumbbell Row", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("Pull-Ups", '🏋️', 8, category: 'Back', gym: true),
+  Exercise("Rack Pull", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("Seated Cable Row", '💪', 4.5, category: 'Back', gym: true),
+  Exercise("Seated Cable Row", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("Smith Machine Row", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("Straight-Arm Cable Pulldown", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("Superman", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("T-Bar Row", '🏋️', 4.3, category: 'Back', gym: true),
+  Exercise("Underhand Pulldown", '🏋️', 4.3, category: 'Back', gym: true),
 
+  // Shoulders
+  Exercise("Arnold Press", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Band External Rotation", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Band Pull-Aparts", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Bent-Over Dumbbell Reverse Fly", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Cable External Rotation", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Cable Front Raise", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Cable Internal Rotation", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Cable Lateral Raise", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Cable Reverse Fly", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Cable Serratus Punches", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Chest-Supported Rear-Delt Raise", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Dumbbell Lateral Raise", '💪', 3.5, category: 'Shoulders', gym: true),
+  Exercise("Dumbbell Shoulder Press", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Face Pulls", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Front Dumbbell Raise", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Leaning Cable Lateral Raise", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Machine Lateral Raise", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Machine Shoulder Press", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Partial Lateral Raises (Controlled)", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Plate Front Raise", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Prone T-Raises", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Prone W-Raises", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Prone Y-Raises", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Reverse Pec Deck", '🏋️', 4.3, category: 'Shoulders', gym: true, aliases: 'rear delt machine fly'),
+  Exercise("Scapular Push-Ups", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Seated Barbell Shoulder Press", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Seated Lateral Raise", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Serratus Punches", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Shoulder Controlled Rotations", '🏋️', 4.3, category: 'Shoulders', gym: true),
+  Exercise("Standing Barbell Overhead Press", '🏋️', 5.0, category: 'Shoulders', gym: true, aliases: 'shoulder press military press'),
+
+  // Traps
+  Exercise("Barbell Shrugs", '🏋️', 4.3, category: 'Traps', gym: true),
+  Exercise("Behind-The-Back Shrugs", '🏋️', 4.3, category: 'Traps', gym: true),
+  Exercise("Cable Shrugs", '🏋️', 4.3, category: 'Traps', gym: true),
+  Exercise("Dumbbell Shrugs", '🏋️', 4.3, category: 'Traps', gym: true),
+  Exercise("Low-Trap Raises", '🏋️', 4.3, category: 'Traps', gym: true),
+  Exercise("Smith Machine Shrugs", '🏋️', 4.3, category: 'Traps', gym: true),
+  Exercise("Trap-3 Raises", '🏋️', 4.3, category: 'Traps', gym: true),
+  Exercise("Upright Rows", '🏋️', 4.3, category: 'Traps', gym: true),
+
+  // Biceps
+  Exercise("21s Biceps Curls", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Alternating Dumbbell Curl", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Bayesian Cable Curl", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Cable Curl", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Close-Grip EZ-Bar Curl", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Concentration Curl", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Cross-Body Hammer Curls", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Drag Curl", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Dumbbell Biceps Curl", '💪', 3.5, category: 'Biceps', gym: true, aliases: 'bicep curls dumbbell curl'),
+  Exercise("EZ-Bar Curl", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Hammer Curls", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("High Cable Curl", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Incline Dumbbell Curl", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Machine Biceps Curl", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Preacher Curl", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Rope Hammer Curls", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Seated Dumbbell Curl", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Spider Curl", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Standing Barbell Curl", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Wide-Grip Barbell Curl", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Wrist-to-Elbow Cable Curl", '🏋️', 4.3, category: 'Biceps', gym: true),
+  Exercise("Zottman Curls", '🏋️', 4.3, category: 'Biceps', gym: true),
+
+  // Triceps
+  Exercise("Assisted Triceps Dips", '🏋️', 4.3, category: 'Triceps', gym: true),
+  Exercise("Bench Dips", '🏋️', 4.3, category: 'Triceps', gym: true),
+  Exercise("Cable Triceps Pushdown", '💪', 3.5, category: 'Triceps', gym: true, aliases: 'tricep pushdown'),
+  Exercise("Close-Grip Bench Press", '🏋️', 4.3, category: 'Triceps', gym: true),
+  Exercise("Close-Grip Push-Ups", '🏋️', 4.3, category: 'Triceps', gym: true),
+  Exercise("Diamond Push-Ups", '🏋️', 4.3, category: 'Triceps', gym: true),
+  Exercise("EZ-Bar Skull Crushers", '🏋️', 4.3, category: 'Triceps', gym: true),
+  Exercise("Incline Triceps Extension", '🏋️', 4.3, category: 'Triceps', gym: true),
+  Exercise("JM Press", '🏋️', 4.3, category: 'Triceps', gym: true),
+  Exercise("Lying Dumbbell Triceps Extension", '🏋️', 4.3, category: 'Triceps', gym: true),
+  Exercise("Overhead Cable Triceps Extension", '🏋️', 4.3, category: 'Triceps', gym: true),
+  Exercise("Parallel Bar Triceps Dips", '🏋️', 4.3, category: 'Triceps', gym: true),
+  Exercise("Reverse-Grip Pushdown", '🏋️', 4.3, category: 'Triceps', gym: true),
+  Exercise("Rope Triceps Pushdown", '🏋️', 4.3, category: 'Triceps', gym: true),
+  Exercise("Seated Dumbbell Triceps Extension", '🏋️', 4.3, category: 'Triceps', gym: true),
+  Exercise("Single-Arm Cable Pushdown", '🏋️', 4.3, category: 'Triceps', gym: true),
+  Exercise("Single-Arm Overhead Cable Extension", '🏋️', 4.3, category: 'Triceps', gym: true),
+  Exercise("Straight-Bar Pushdown", '🏋️', 4.3, category: 'Triceps', gym: true),
+  Exercise("V-Bar Pushdown", '🏋️', 4.3, category: 'Triceps', gym: true),
+
+  // Forearms & Grip
+  Exercise("Barbell Holds", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Barbell Wrist Curls", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Behind-The-Back Wrist Curls", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Cable Pronation", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Cable Supination", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Cable Wrist Curls", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Dead Hangs", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Dumbbell Pronation", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Dumbbell Supination", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Dumbbell Wrist Curls", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Farmer's Carry", '🏋️', 4.3, category: 'Forearms & Grip', gym: true, aliases: 'farmers walk farmers carries'),
+  Exercise("Hammer Rotations", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Hand Gripper Squeezes", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Heavy Dumbbell Holds", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Plate Pinches", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Reverse Barbell Curls", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Reverse Cable Curls", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Reverse EZ-Bar Curls", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Reverse Wrist Curls", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Suitcase Carry", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Towel Hangs", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+  Exercise("Wrist Roller", '🏋️', 4.3, category: 'Forearms & Grip', gym: true),
+
+  // Quads
+  Exercise("Barbell Back Squat", '🏋️', 6.0, category: 'Quads', gym: true, aliases: 'barbell squats'),
+  Exercise("Bodyweight Squats", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Bulgarian Split Squat", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Cossack Squats", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Forward Lunges", '🦵', 5.0, category: 'Quads', gym: true),
+  Exercise("Front Squat", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Goblet Squat", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Hack Squat", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Heel-Elevated Squat", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Jump Squats", '🏋️', 6, category: 'Quads', gym: true),
+  Exercise("Lateral Lunges", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Lateral Step-Ups", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Leg Extension", '🏋️', 4, category: 'Quads', gym: true),
+  Exercise("Leg Press", '🦵', 5.0, category: 'Quads', gym: true),
+  Exercise("Reverse Lunges", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Seated Hip Adductor Machine", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Side-Lying Hip Adduction", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Single-Leg Extension", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Single-Leg Squat", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Sissy Squat", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Smith Machine Squat", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Spanish Squat", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Split Squats", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Standing Cable Hip Adduction", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Step-Ups", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Sumo Squat", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Walking Lunges", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Wall Sit", '🏋️', 4.3, category: 'Quads', gym: true),
+  Exercise("Wide-Stance Leg Press", '🏋️', 4.3, category: 'Quads', gym: true),
+
+  // Hamstrings
+  Exercise("Barbell Romanian Deadlift", '🏋️', 5.5, category: 'Hamstrings', gym: true),
+  Exercise("Dumbbell Romanian Deadlift", '🏋️', 4.3, category: 'Hamstrings', gym: true),
+  Exercise("Glute-Ham Raise", '🏋️', 4.3, category: 'Hamstrings', gym: true),
+  Exercise("Good Mornings", '🏋️', 4.3, category: 'Hamstrings', gym: true),
+  Exercise("Kneeling Cable Leg Curl", '🏋️', 4.3, category: 'Hamstrings', gym: true),
+  Exercise("Lying Leg Curl", '🏋️', 4, category: 'Hamstrings', gym: true),
+  Exercise("Nordic Hamstring Curl", '🏋️', 4.3, category: 'Hamstrings', gym: true),
+  Exercise("Seated Leg Curl", '🏋️', 4, category: 'Hamstrings', gym: true),
+  Exercise("Single-Leg Romanian Deadlift", '🏋️', 4.3, category: 'Hamstrings', gym: true),
+  Exercise("Standing Single-Leg Curl", '🏋️', 4.3, category: 'Hamstrings', gym: true),
+  Exercise("Stiff-Leg Deadlift", '🏋️', 4.3, category: 'Hamstrings', gym: true),
+
+  // Glutes
+  Exercise("45-Degree Hip Extension", '🏋️', 4.3, category: 'Glutes', gym: true, aliases: 'hip focused back extension'),
+  Exercise("Banded Lateral Walks", '🏋️', 4.3, category: 'Glutes', gym: true),
+  Exercise("Barbell Hip Thrust", '🏋️', 5.0, category: 'Glutes', gym: true),
+  Exercise("Bodyweight Hip Thrust", '🏋️', 4.3, category: 'Glutes', gym: true),
+  Exercise("Cable Glute Kickback", '🏋️', 4.3, category: 'Glutes', gym: true),
+  Exercise("Cable Pull-Through", '🏋️', 4.3, category: 'Glutes', gym: true),
+  Exercise("Clamshells", '🏋️', 4.3, category: 'Glutes', gym: true),
+  Exercise("Dumbbell Hip Thrust", '🏋️', 4.3, category: 'Glutes', gym: true),
+  Exercise("Fire Hydrants", '🏋️', 4.3, category: 'Glutes', gym: true),
+  Exercise("Frog Pumps", '🏋️', 4.3, category: 'Glutes', gym: true),
+  Exercise("Glute Bridge", '🏋️', 4.3, category: 'Glutes', gym: true),
+  Exercise("Machine Glute Kickback", '🏋️', 4.3, category: 'Glutes', gym: true),
+  Exercise("Reverse Hyperextension", '🏋️', 4.3, category: 'Glutes', gym: true),
+  Exercise("Seated Hip Abductor Machine", '🏋️', 4.3, category: 'Glutes', gym: true),
+  Exercise("Side-Lying Leg Raises", '🏋️', 4.3, category: 'Glutes', gym: true),
+  Exercise("Single-Leg Glute Bridge", '🏋️', 4.3, category: 'Glutes', gym: true),
+  Exercise("Single-Leg Glute Bridge With Band", '🏋️', 4.3, category: 'Glutes', gym: true),
+  Exercise("Smith Machine Hip Thrust", '🏋️', 4.3, category: 'Glutes', gym: true),
+  Exercise("Standing Cable Hip Abduction", '🏋️', 4.3, category: 'Glutes', gym: true),
+
+  // Calves
+  Exercise("Banded Dorsiflexion", '🏋️', 4.3, category: 'Calves', gym: true),
+  Exercise("Calf Raises On A Step", '🏋️', 4.3, category: 'Calves', gym: true),
+  Exercise("Donkey Calf Raises", '🏋️', 4.3, category: 'Calves', gym: true),
+  Exercise("Heel Walking", '🏋️', 4.3, category: 'Calves', gym: true),
+  Exercise("Leg Press Calf Raises", '🏋️', 4.3, category: 'Calves', gym: true),
+  Exercise("Seated Calf Raises", '🏋️', 4.3, category: 'Calves', gym: true),
+  Exercise("Seated Toe Raises", '🏋️', 4.3, category: 'Calves', gym: true),
+  Exercise("Single-Leg Calf Raises", '🏋️', 4.3, category: 'Calves', gym: true),
+  Exercise("Smith Machine Calf Raises", '🏋️', 4.3, category: 'Calves', gym: true),
+  Exercise("Standing Calf Raises", '🦵', 3.5, category: 'Calves', gym: true),
+  Exercise("Tibialis Raise Machine", '🏋️', 4.3, category: 'Calves', gym: true),
+  Exercise("Tibialis Raises Against A Wall", '🏋️', 4.3, category: 'Calves', gym: true),
+
+  // Core & Abs
+  Exercise("Ab Machine Crunches", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Ab Wheel Rollout", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Bicycle Crunches", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Bird Dog", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Body Saw", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Cable Crunches", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Cable Woodchoppers", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Captain's Chair Knee Raises", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Copenhagen Plank", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Crunches", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Dead Bug", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Decline Crunches", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Front Plank", '🧘', 3.5, category: 'Core & Abs', gym: true, aliases: 'plank core workout'),
+  Exercise("Hanging Knee Raises", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Hanging Leg Raises", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Hanging Oblique Knee Raises", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Heel Touches", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("High-To-Low Cable Rotations", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Hollow-Body Hold", '🧘', 3.5, category: 'Core & Abs', gym: true, aliases: 'hollow holds'),
+  Exercise("Jackknife Sit-Ups", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Landmine Rotations", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Low-To-High Cable Rotations", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Lying Leg Raises", '🧘', 3.5, category: 'Core & Abs', gym: true, aliases: 'leg raises'),
+  Exercise("Pallof Press", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Plank Shoulder Taps", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Reverse Crunches", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Russian Twists", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Side Bends On Cable", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Side Bends With Dumbbells", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Side Plank", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Sit-Ups", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Stability-Ball Rollout", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Toe Touches", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("V-Ups", '🧘', 3.5, category: 'Core & Abs', gym: true),
+  Exercise("Windshield Wipers", '🧘', 3.5, category: 'Core & Abs', gym: true),
+
+  // Neck
+  Exercise("Band Neck Resistance", '🏋️', 3, category: 'Neck', gym: true),
+  Exercise("Neck Extension", '🏋️', 3, category: 'Neck', gym: true),
+  Exercise("Neck Flexion", '🏋️', 3, category: 'Neck', gym: true),
+  Exercise("Neck Harness Extension", '🏋️', 3, category: 'Neck', gym: true),
+  Exercise("Neck Isometric Holds", '🏋️', 3, category: 'Neck', gym: true),
+  Exercise("Neck Lateral Flexion", '🏋️', 3, category: 'Neck', gym: true),
+
+  // Full Body
+  Exercise("Barbell Snatch", '🏋️', 6, category: 'Full Body', gym: true),
+  Exercise("Hang Barbell Snatch", '🏋️', 6, category: 'Full Body', gym: true),
+  Exercise("Battle Ropes", '〰️', 8.0, category: 'Full Body', gym: true),
+  Exercise("Bear Crawl", '🏋️', 4.3, category: 'Full Body', gym: true),
+  Exercise("Box Jumps", '⬆️', 8.0, category: 'Full Body', gym: true),
+  Exercise("Burpees", '⚡', 8.0, category: 'Full Body', gym: true),
+  Exercise("Calisthenics", '🤸', 4.5, category: 'Full Body', aliases: 'bodyweight'),
+  Exercise("Clean And Press", '🏋️', 6, category: 'Full Body', gym: true),
+  Exercise("Conventional Deadlift", '🏋️', 6.0, category: 'Full Body', gym: true),
+  Exercise("Dumbbell Snatch", '🏋️', 6, category: 'Full Body', gym: true),
+  Exercise("Functional Training", '🤸', 6.0, category: 'Full Body', gym: true),
+  Exercise("Household Work", '🧹', 3.3, category: 'Full Body'),
+  Exercise("Kettlebell Deadlift", '🏋️', 4.3, category: 'Full Body', gym: true),
+  Exercise("Kettlebell Swings", '🏋️', 4.3, category: 'Full Body', gym: true),
+  Exercise("Kettlebell Workout", '🏋️', 6.0, category: 'Full Body', gym: true),
+  Exercise("Medicine-Ball Chest Pass", '🏋️', 4.3, category: 'Full Body', gym: true),
+  Exercise("Medicine-Ball Slams", '🏋️', 6, category: 'Full Body', gym: true),
+  Exercise("Power Cleans", '🏋️', 6, category: 'Full Body', gym: true),
+  Exercise("Sandbag Carries", '🏋️', 4.3, category: 'Full Body', gym: true),
+  Exercise("Sled Pull", '🏋️', 6, category: 'Full Body', gym: true),
+  Exercise("Sled Push", '🏋️', 6, category: 'Full Body', gym: true),
+  Exercise("Thrusters", '🏋️', 6, category: 'Full Body', gym: true),
+  Exercise("Trap-Bar Deadlift", '🏋️', 4.3, category: 'Full Body', gym: true),
+  Exercise("Turkish Get-Up", '🏋️', 4.3, category: 'Full Body', gym: true),
+  Exercise("Weight Training", '🏋️', 5.0, category: 'Full Body'),
+
+  // Mobility & Recovery
+  Exercise("Ankle Circles", '🤸', 2.3, category: 'Mobility & Recovery', gym: true),
+  Exercise("Arm Circles", '🤸', 2.3, category: 'Mobility & Recovery', gym: true),
+  Exercise("Calf Stretch", '🤸', 2.3, category: 'Mobility & Recovery', gym: true),
+  Exercise("Cat-Cow", '🤸', 2.3, category: 'Mobility & Recovery', gym: true),
+  Exercise("Chest Doorway Stretch", '🤸', 2.3, category: 'Mobility & Recovery', gym: true),
+  Exercise("Gentle Wrist Mobility", '🤸', 2.3, category: 'Mobility & Recovery', gym: true),
+  Exercise("Hamstring Stretch", '🤸', 2.3, category: 'Mobility & Recovery', gym: true),
+  Exercise("Hip Circles", '🤸', 2.3, category: 'Mobility & Recovery', gym: true),
+  Exercise("Hip Flexor Stretch", '🤸', 2.3, category: 'Mobility & Recovery', gym: true),
+  Exercise("Lat Stretch", '🤸', 2.3, category: 'Mobility & Recovery', gym: true),
+  Exercise("Leg Swings", '🤸', 2.3, category: 'Mobility & Recovery', gym: true),
+  Exercise("Pilates", '🧎', 3.0, category: 'Mobility & Recovery'),
+  Exercise("Stretching", '🤸', 2.3, category: 'Mobility & Recovery'),
+  Exercise("Surya Namaskar", '🌞', 3.3, category: 'Mobility & Recovery'),
+  Exercise("Thoracic Rotations", '🤸', 2.3, category: 'Mobility & Recovery', gym: true),
+  Exercise("Wall Slides", '🤸', 2.3, category: 'Mobility & Recovery', gym: true),
+  Exercise("World's Greatest Stretch", '🤸', 2.3, category: 'Mobility & Recovery', gym: true),
+  Exercise("Yoga", '🧘', 2.5, category: 'Mobility & Recovery'),
+
+];
+
+String _exerciseKey(String text) =>
+    text.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
+
+bool matchesExercise(Exercise exercise, String query) {
+  final key = _exerciseKey(query);
+  if (key.isEmpty) return query.trim().isEmpty;
+  final name = _exerciseKey(exercise.name);
+  final alias = _exerciseKey(exercise.aliases);
+  bool contains(String term) => name.contains(term) || alias.contains(term);
+  if (contains(key)) return true;
+  return query.trim().split(RegExp(r'\s+')).every((word) {
+    final term = _exerciseKey(word);
+    return contains(term) ||
+        (term.length > 3 && term.endsWith('s') &&
+            contains(term.substring(0, term.length - 1)));
+  });
+}
 
 const intensities = <String, double>{
   'Light': 0.8,
