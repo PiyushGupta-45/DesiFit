@@ -15,11 +15,13 @@
         android:icon="@mipmap/desifit"
         android:roundIcon="@mipmap/desifit">
         <service android:name=".StepCounterService" android:exported="false"
-            android:foregroundServiceType="health" />
+            android:stopWithTask="false" android:foregroundServiceType="health" />
         <receiver android:name=".StepBootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.USER_UNLOCKED" />
             </intent-filter>
         </receiver>
         <activity

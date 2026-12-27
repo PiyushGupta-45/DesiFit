@@ -12,16 +12,13 @@ import java.io.File
 class MainActivity : FlutterActivity() {
     override fun onResume() {
         super.onResume()
-        if (StepCounterService.enabled(this)) StepCounterService.start(this)
+        StepCounterService.start(this)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 721 && StepCounterService.allowed(this)) {
-            StepCounterService.prefs(this).edit().putBoolean("enabled", true).apply()
-            if (!StepCounterService.start(this)) {
-                StepCounterService.prefs(this).edit().putBoolean("enabled", false).apply()
-            }
+            StepCounterService.enable(this)
         }
     }
     private val updateChannel = "com.desifit.desi_fit/app_update"
@@ -30,7 +27,6 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "desifit/steps")
             .setMethodCallHandler { call, result ->
-                val prefs = StepCounterService.prefs(this)
                 when (call.method) {
                     "session" -> {
                         StepSync.session(applicationContext, call.argument("owner"),
@@ -41,10 +37,7 @@ class MainActivity : FlutterActivity() {
                         if (!StepCounterService.allowed(this)) {
                             requestPermissions(arrayOf("android.permission.ACTIVITY_RECOGNITION"), 721)
                         } else {
-                            prefs.edit().putBoolean("enabled", true).apply()
-                            if (!StepCounterService.start(this)) {
-                                prefs.edit().putBoolean("enabled", false).apply()
-                            }
+                            StepCounterService.enable(this)
                         }
                         result.success(null)
                     }
