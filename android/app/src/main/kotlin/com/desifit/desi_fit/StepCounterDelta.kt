@@ -1,10 +1,6 @@
 package com.desifit.desi_fit
 
-// The counter is cumulative since boot. Only an interrupted registration
-// spanning two dates leaves the first delta without a reliable day.
-internal fun counterDelta(previous: Int, count: Int, gapAcrossDays: Boolean): Int =
-    when {
-        count < previous -> count
-        gapAcrossDays -> (count - previous).coerceAtMost(1)
-        else -> count - previous
-    }
+// A restart of the app does not reset Android's cumulative counter. Attribute
+// the increment (never the whole baseline) to the sensor event's local day.
+internal fun counterDelta(previous: Int, count: Int, rebooted: Boolean): Int =
+    if (rebooted || count < previous) count else count - previous

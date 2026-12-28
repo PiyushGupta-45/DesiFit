@@ -2,6 +2,10 @@ package com.desifit.desi_fit
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Base64
+import com.it_nomads.fluttersecurestorage.FlutterSecureStorage
+import com.it_nomads.fluttersecurestorage.FlutterSecureStorageConfig
+import com.it_nomads.fluttersecurestorage.SecurePreferencesCallback
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -20,6 +24,59 @@ object StepSync {
     private val ownCounts = mutableMapOf<String, Int>()
     private var generation = 0
     private var restore = true
+    private var restoringSession = false
+
+    // A boot receiver or sticky restart can run before Flutter exists. Read
+    // the same encrypted login as AuthState, without duplicating credentials.
+    @Synchronized
+    fun resume(c: Context, attempt: Int = 0) {
+        if (task != null || restoringSession) return
+        val owner = StepCounterService.prefs(c).getString("owner", null)
+        if (owner.isNullOrEmpty()) return
+        restoringSession = true
+        val id = generation
+        fun finish(token: String?, origin: String?) {
+            synchronized(this) {
+                if (generation != id) return
+                restoringSession = false
+                if (token != null && origin != null) {
+                    session(c, owner, origin, token)
+                } else if (attempt < 3) {
+                    worker.schedule({
+                        synchronized(this) {
+                            if (generation == id) resume(c, attempt + 1)
+                        }
+                    }, 30L, TimeUnit.SECONDS)
+                }
+            }
+        }
+        worker.execute {
+            try {
+                val origin = c.assets.open("flutter_assets/config/app.env").bufferedReader().useLines { lines ->
+                    lines.map { it.trim() }.first { it.startsWith("API_ORIGIN=") }
+                        .substringAfter('=').trim().trimEnd('/')
+                }
+                require(origin.startsWith("https://"))
+                val storage = FlutterSecureStorage(c)
+                val config = FlutterSecureStorageConfig(mapOf<String, Any>(
+                    "resetOnError" to "false", "migrateOnAlgorithmChange" to "false"))
+                storage.initialize(config, object : SecurePreferencesCallback<Void> {
+                    override fun onSuccess(result: Void?) {
+                        val token = runCatching {
+                            val jwt = storage.read(storage.addPrefixToKey("jwt_token")) ?: return@runCatching null
+                            val payload = Base64.decode(jwt.split('.')[1], Base64.URL_SAFE or Base64.NO_WRAP)
+                            // Only select the local queue. The server authenticates every request.
+                            jwt.takeIf { JSONObject(String(payload, Charsets.UTF_8)).getString("sub") == owner }
+                        }.getOrNull()
+                        finish(token, origin)
+                    }
+                    override fun onError(error: Exception) = finish(null, null)
+                })
+            } catch (_: Exception) {
+                finish(null, null)
+            }
+        }
+    }
 
     fun day(time: Long = System.currentTimeMillis()) =
         SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(time))
@@ -30,6 +87,8 @@ object StepSync {
     @Synchronized
     fun session(c: Context, owner: String?, origin: String?, token: String?) {
         task?.cancel(false)
+        task = null
+        restoringSession = false
         generation++
         cloud.clear()
         ownCounts.clear()

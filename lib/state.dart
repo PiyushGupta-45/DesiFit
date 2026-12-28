@@ -20,6 +20,8 @@ class AppState extends ChangeNotifier {
   Timer? _timer;
   AppLifecycleListener? _listener;
   bool stepEnabled = false;
+  bool stepRequested = false;
+  bool stepAlarmAllowed = false;
   bool? stepSupported;
   DateTime _today = DateTime.now();
   bool notifyingSteps = false;
@@ -54,6 +56,9 @@ class AppState extends ChangeNotifier {
   int stepsOn(DateTime day) => _steps[_key(day)] ?? 0;
   double stepCalories(DateTime day) => stepsOn(day) * 0.04;
 
+  Future<void> openStepSettings({bool alarm = false}) =>
+      _channel.invokeMethod<void>('settings', alarm ? 'alarm' : 'app');
+
   Future<void> enableSteps() async {
     try {
       await _channel.invokeMethod<void>('enable');
@@ -72,8 +77,12 @@ class AppState extends ChangeNotifier {
       if (data == null || _listener == null) return;
       _historyPending = data['restoring'] == true;
       var changed = stepEnabled != data['enabled'] ||
+          stepRequested != (data['requested'] ?? data['enabled']) ||
+          stepAlarmAllowed != (data['alarm'] == true) ||
           stepSupported != data['supported'];
       stepEnabled = data['enabled'] == true;
+      stepRequested = (data['requested'] ?? data['enabled']) == true;
+      stepAlarmAllowed = data['alarm'] == true;
       stepSupported = data['supported'] == true;
       for (final entry in data.entries) {
         if (entry.key.length == 10 && entry.value is int &&
