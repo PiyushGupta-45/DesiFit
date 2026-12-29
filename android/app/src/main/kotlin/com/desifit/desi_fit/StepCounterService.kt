@@ -30,8 +30,6 @@ class StepCounterService : Service(), SensorEventListener {
         private var running = false
         var registered = false
             private set
-        fun canScheduleExact(c: Context) = Build.VERSION.SDK_INT < 31 ||
-            c.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
         fun prefs(c: Context) = c.getSharedPreferences("steps", Context.MODE_PRIVATE)
         fun allowed(c: Context) = Build.VERSION.SDK_INT < 29 ||
             c.checkSelfPermission("android.permission.ACTIVITY_RECOGNITION") == 0
@@ -72,17 +70,8 @@ class StepCounterService : Service(), SensorEventListener {
             val intent = PendingIntent.getBroadcast(c, 10102,
                 Intent(c, StepBootReceiver::class.java).setAction(RECOVER), PendingIntent.FLAG_IMMUTABLE)
             val alarms = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            if (canScheduleExact(c)) {
-                try {
-                    alarms.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                        SystemClock.elapsedRealtime() + 750L, intent)
-                    return
-                } catch (_: SecurityException) {
-                    // Special access can be revoked between checking and scheduling.
-                }
-            }
-            alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                SystemClock.elapsedRealtime() + 5_000L, intent)
+            // Allow Android to batch recovery without waking a sleeping phone.
+            alarms.set(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + 5_000L, intent)
         }
     }
 
@@ -116,6 +105,7 @@ class StepCounterService : Service(), SensorEventListener {
         running = true
         StepSync.resume(applicationContext)
         registerSensor()
+        StepRecording.refresh(applicationContext)
         return START_STICKY
     }
 

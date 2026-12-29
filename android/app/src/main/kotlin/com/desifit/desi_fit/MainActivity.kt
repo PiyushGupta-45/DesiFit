@@ -13,6 +13,7 @@ class MainActivity : FlutterActivity() {
     override fun onResume() {
         super.onResume()
         StepCounterService.start(this)
+        StepRecording.refresh(applicationContext)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -32,21 +33,12 @@ class MainActivity : FlutterActivity() {
                         StepSync.session(applicationContext, call.argument("owner"),
                             call.argument("origin"), call.argument("token"))
                         if (call.argument<String>("owner") == null) {
+                            StepRecording.stop(applicationContext)
                             stopService(Intent(this, StepCounterService::class.java))
                         } else {
                             StepCounterService.start(this)
+                            StepRecording.refresh(applicationContext)
                         }
-                        result.success(null)
-                    }
-                    "settings" -> {
-                        val action = if (call.arguments == "alarm" && Build.VERSION.SDK_INT >= 31) {
-                            Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM
-                        } else Settings.ACTION_APPLICATION_DETAILS_SETTINGS
-                        val intent = Intent(action, Uri.parse("package:$packageName"))
-                        if (intent.resolveActivity(packageManager) == null) {
-                            intent.action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
-                        }
-                        startActivity(intent)
                         result.success(null)
                     }
                     "enable" -> {
@@ -64,7 +56,6 @@ class MainActivity : FlutterActivity() {
                         if (requested && hasWindowFocus()) StepCounterService.start(this)
                         data["requested"] = requested
                         data["enabled"] = requested && StepCounterService.registered
-                        data["alarm"] = StepCounterService.canScheduleExact(this)
                         data["supported"] = StepCounterService.sensor(this) != null
                         result.success(data)
                     }

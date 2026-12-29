@@ -21,7 +21,6 @@ class AppState extends ChangeNotifier {
   AppLifecycleListener? _listener;
   bool stepEnabled = false;
   bool stepRequested = false;
-  bool stepAlarmAllowed = false;
   bool? stepSupported;
   DateTime _today = DateTime.now();
   bool notifyingSteps = false;
@@ -40,13 +39,19 @@ class AppState extends ChangeNotifier {
     _stepToken = token;
     _steps.clear();
     _historyPending = true;
-    _timer?.cancel();
-    _listener?.dispose();
-    _listener = null;
+    if (token == null) {
+      _timer?.cancel();
+      _listener?.dispose();
+      _listener = null;
+    }
     try {
       await _channel.invokeMethod<void>('session', {
         'owner': owner, 'token': token, 'origin': origin,
       });
+      // A restored login may finish after Home has already mounted.
+      if (_listener != null && token == _stepToken && _timer?.isActive == true) {
+        await _refreshSteps(history: true);
+      }
     } on MissingPluginException {
       return;
     }
@@ -55,9 +60,6 @@ class AppState extends ChangeNotifier {
   String _key(DateTime day) => day.toIso8601String().split('T').first;
   int stepsOn(DateTime day) => _steps[_key(day)] ?? 0;
   double stepCalories(DateTime day) => stepsOn(day) * 0.04;
-
-  Future<void> openStepSettings({bool alarm = false}) =>
-      _channel.invokeMethod<void>('settings', alarm ? 'alarm' : 'app');
 
   Future<void> enableSteps() async {
     try {
@@ -78,11 +80,9 @@ class AppState extends ChangeNotifier {
       _historyPending = data['restoring'] == true;
       var changed = stepEnabled != data['enabled'] ||
           stepRequested != (data['requested'] ?? data['enabled']) ||
-          stepAlarmAllowed != (data['alarm'] == true) ||
           stepSupported != data['supported'];
       stepEnabled = data['enabled'] == true;
       stepRequested = (data['requested'] ?? data['enabled']) == true;
-      stepAlarmAllowed = data['alarm'] == true;
       stepSupported = data['supported'] == true;
       for (final entry in data.entries) {
         if (entry.key.length == 10 && entry.value is int &&

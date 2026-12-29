@@ -20,17 +20,20 @@ object StepSync {
     private val dateKey = Regex("""\d{4}-\d{2}-\d{2}""")
     private val worker = Executors.newSingleThreadScheduledExecutor()
     private var task: ScheduledFuture<*>? = null
+    private var upload: Runnable? = null
+    private var retrySeconds = 5L
     private val cloud = mutableMapOf<String, Int>()
     private val ownCounts = mutableMapOf<String, Int>()
     private var generation = 0
     private var restore = true
     private var restoringSession = false
+    private var historyChanged = false
 
     // A boot receiver or sticky restart can run before Flutter exists. Read
     // the same encrypted login as AuthState, without duplicating credentials.
     @Synchronized
     fun resume(c: Context, attempt: Int = 0) {
-        if (task != null || restoringSession) return
+        if (upload != null || restoringSession) return
         val owner = StepCounterService.prefs(c).getString("owner", null)
         if (owner.isNullOrEmpty()) return
         restoringSession = true
@@ -88,6 +91,8 @@ object StepSync {
     fun session(c: Context, owner: String?, origin: String?, token: String?) {
         task?.cancel(false)
         task = null
+        upload = null
+        retrySeconds = 5L
         restoringSession = false
         generation++
         cloud.clear()
@@ -118,13 +123,53 @@ object StepSync {
             .replace("-", "").also { store.edit().putString("device", it).apply() }
         val id = generation
         val endpoint = "$origin/api/v1/steps/$device"
-        task = worker.scheduleAtFixedRate({
+        upload = Runnable {
+            var failed = false
             try {
                 sync(store, endpoint, token, id)
             } catch (_: Exception) {
                 // A failed, malformed or timed-out response never acknowledges a day.
+                failed = true
             }
-        }, 0, 5, TimeUnit.SECONDS)
+            synchronized(this) {
+                if (generation != id) return@Runnable
+                task = null
+                if (!failed) retrySeconds = 5L
+                if (restore || store.all.keys.any(dateKey::matches)) {
+                    scheduleUpload(retrySeconds)
+                    if (failed) retrySeconds = (retrySeconds * 2).coerceAtMost(300L)
+                }
+            }
+        }
+        scheduleUpload(0L)
+    }
+
+    // Called under the StepSync lock. Coalesce walks into five-second batches
+    // and leave no recurring timer running after the queue has drained.
+    private fun scheduleUpload(delaySeconds: Long = 5L) {
+        val job = upload ?: return
+        if (task == null) task = worker.schedule(job, delaySeconds, TimeUnit.SECONDS)
+    }
+
+    @Synchronized
+    fun checkpoint(c: Context, owner: String, date: String): Int {
+        val store = local(c, owner)
+        val base = ownCounts[date] ?: if (store.getString("active", null) == date)
+            store.getInt("base", 0) else 0
+        return maxOf(base, store.getInt(date, 0))
+    }
+
+    @Synchronized
+    fun reconcile(c: Context, owner: String, date: String, baseline: Int, recorded: Int) {
+        if (StepCounterService.prefs(c).getString("owner", null) != owner) return
+        val store = local(c, owner)
+        val current = checkpoint(c, owner, date)
+        val native = store.getInt("native_$date", current)
+        val total = mergedSteps(native, baseline, recorded)
+        if (total <= current) return
+        store.edit().putInt("native_$date", native).putInt(date, total).apply()
+        historyChanged = true
+        scheduleUpload()
     }
 
     @Synchronized
@@ -137,8 +182,20 @@ object StepSync {
         }
         if (owner.isEmpty() || delta <= 0) return
         val store = local(c, owner)
-        val base = ownCounts[date] ?: if (store.getString("active", null) == date) store.getInt("base", 0) else 0
-        store.edit().putInt(date, store.getInt(date, base) + delta).apply()
+        val current = checkpoint(c, owner, date)
+        val native = store.getInt("native_$date", current) + delta
+        val edit = store.edit()
+        if (native < current) {
+            edit.putInt("native_$date", native).apply()
+            return
+        }
+        edit.remove("native_$date")
+        if (native == current) {
+            edit.apply()
+            return
+        }
+        edit.putInt(date, native).apply()
+        scheduleUpload()
     }
 
     @Synchronized
@@ -152,8 +209,9 @@ object StepSync {
         if (active != null && active != today) {
             store.edit().remove("active").remove("base").remove("total").apply()
         }
-        val keys = if (key == null) cloud.keys + store.all.keys.filter(dateKey::matches) + today
+        val keys = if (key == null || historyChanged) cloud.keys + store.all.keys.filter(dateKey::matches) + today
             else setOf(key)
+        historyChanged = false
         for (date in keys) {
             val current = active == date && date == today
             val base = ownCounts[date] ?: if (current) store.getInt("base", 0) else 0
