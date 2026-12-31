@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 import '../auth/auth_state.dart';
@@ -15,16 +16,110 @@ class GoalsScreen extends StatefulWidget {
 }
 
 class _GoalsScreenState extends State<GoalsScreen> {
-  final _currentPassword = TextEditingController();
-  final _newPassword = TextEditingController();
-  bool _passwordEditor = false;
+  final _name = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.onboarding) _name.text = context.read<AuthState>().name ?? '';
+  }
   bool _goalsOpen = false;
 
   @override
   void dispose() {
-    _currentPassword.dispose();
-    _newPassword.dispose();
+    _name.dispose();
     super.dispose();
+  }
+
+  void _message(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Widget _section(String title, List<Widget> children) => Container(
+    margin: const EdgeInsets.only(bottom: 24),
+    padding: EdgeInsets.all(title.isEmpty ? 24 : 20),
+    decoration: BoxDecoration(
+      color: Theme.of(context).brightness == Brightness.dark
+          ? const Color(0xff1e293b) : Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      boxShadow: const [
+        BoxShadow(color: Color(0x0d000000), blurRadius: 10, offset: Offset(0, 4)),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: title.isEmpty ? CrossAxisAlignment.center : CrossAxisAlignment.stretch,
+      children: [
+        if (title.isNotEmpty) ...[
+          Text(title, style: t(18, w: FontWeight.bold)),
+          const SizedBox(height: 16),
+        ],
+        ...children,
+      ],
+    ),
+  );
+
+  InputDecoration _field(String label, IconData icon) => InputDecoration(
+    labelText: label,
+    prefixIcon: Icon(icon),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+  );
+
+  Future<void> _password(AuthState auth) async {
+    final hasPassword = auth.hasPassword;
+    var current = '', password = '', confirm = '';
+    String? error;
+    var saving = false;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => StatefulBuilder(builder: (dialog, refresh) {
+        Widget field(String label, ValueChanged<String> change) => Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: TextField(
+            obscureText: true,
+            enabled: !saving,
+            onChanged: change,
+            decoration: _field(label, Icons.lock_outline),
+          ),
+        );
+        return AlertDialog(
+          scrollable: true,
+          title: Text(hasPassword ? 'Change Password' : 'Set Password'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (hasPassword) field('Current password', (v) => current = v),
+            field('New password', (v) => password = v),
+            field('Confirm password', (v) => confirm = v),
+            if (error != null) Text(error!, style: t(13, color: C.flame)),
+          ]),
+          actions: [
+            TextButton(onPressed: saving ? null : () => Navigator.pop(dialog),
+                child: const Text('Cancel')),
+            FilledButton(
+              onPressed: saving ? null : () async {
+                if (password.length < 8 || password != confirm) {
+                  refresh(() => error = password.length < 8
+                      ? 'Use at least 8 characters' : 'Passwords do not match');
+                  return;
+                }
+                refresh(() => saving = true);
+                await auth.savePassword(currentPassword: current, newPassword: password);
+                if (!dialog.mounted) return;
+                if (auth.error != null) {
+                  refresh(() {
+                    saving = false;
+                    error = auth.error;
+                  });
+                  return;
+                }
+                Navigator.pop(dialog);
+                if (mounted) _message('Password saved');
+              },
+              child: Text(saving ? 'Saving…' : 'Save'),
+            ),
+          ],
+        );
+      }),
+    );
   }
 
   static const _activities = <(String, double)>[
@@ -38,101 +133,82 @@ class _GoalsScreenState extends State<GoalsScreen> {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     final auth = context.watch<AuthState>();
+    final displayName = (auth.name ?? '').trim().isEmpty
+        ? 'DesiFit member' : auth.name!.trim();
     final p = s.profile;
     void edit(void Function() f) => context.read<AppState>().updateProfile((_) => f());
 
     return ListView(
       padding: EdgeInsets.fromLTRB(18, widget.onboarding ? 60 : 16, 18, 130),
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(6, 0, 6, 16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(widget.onboarding ? 'Namaste 🙏' : 'Profile',
-                style: t(32, w: FontWeight.w800, ls: -0.8)),
-            const SizedBox(height: 4),
-            Text(
-                widget.onboarding
-                    ? 'Tell us a little about you to set smart daily targets.'
-                    : 'Account settings and body details',
-                style: t(14, color: C.textDim)),
-          ]),
-        ),
-        if (!widget.onboarding)
+        if (widget.onboarding)
           Padding(
             padding: const EdgeInsets.fromLTRB(6, 0, 6, 16),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: _ThemeSwitch(
-                light: s.lightMode,
-                onChanged: s.setLightMode,
-              ),
-            ),
-          ),
-        if (!widget.onboarding) ...[
-          const SectionTitle('Account'),
-          GlassCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(shape: BoxShape.circle, gradient: C.violetGradient),
-                  child: const Icon(Icons.person_rounded),
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(auth.name?.isNotEmpty == true ? auth.name! : 'DesiFit member', style: t(16, w: FontWeight.w800)),
-                  Text(auth.email ?? '', style: t(12.5, color: C.textDim)),
-                ])),
-              ]),
-              const SizedBox(height: 14),
-              Row(children: [
-                Icon(auth.hasPassword ? Icons.lock_rounded : Icons.g_mobiledata_rounded, size: 18, color: auth.hasPassword ? C.mint : C.sky),
-                const SizedBox(width: 8),
-                Expanded(child: Text(auth.hasPassword ? 'Email & password sign-in enabled' : 'Signed in with Google', style: t(13, color: C.textDim))),
-                TextButton(
-                  onPressed: () => setState(() => _passwordEditor = !_passwordEditor),
-                  child: Text(auth.hasPassword ? 'Change password' : 'Set password'),
-                ),
-              ]),
-              if (_passwordEditor) ...[
-                const SizedBox(height: 8),
-                if (auth.hasPassword) ...[
-                  GlassField(controller: _currentPassword, hint: 'Current password', icon: Icons.lock_outline_rounded, obscureText: true),
-                  const SizedBox(height: 10),
-                ],
-                GlassField(controller: _newPassword, hint: 'New password (min. 8 characters)', icon: Icons.lock_reset_rounded, obscureText: true),
-                if (auth.error != null) ...[
-                  const SizedBox(height: 8),
-                  Text(auth.error!, style: t(12, color: C.flame)),
-                ],
-                const SizedBox(height: 10),
-                LiquidButton(
-                  label: auth.busy ? 'Saving...' : 'Save password',
-                  compact: true,
-                  icon: Icons.check_rounded,
-                  onTap: auth.busy ? null : () async {
-                    await auth.savePassword(currentPassword: _currentPassword.text, newPassword: _newPassword.text);
-                    if (mounted && auth.error == null) {
-                      _currentPassword.clear();
-                      _newPassword.clear();
-                      setState(() => _passwordEditor = false);
-                    }
-                  },
-                ),
-              ],
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: auth.logout,
-                  icon: const Icon(Icons.logout_rounded, size: 18),
-                  label: const Text('Sign out'),
-                  style: TextButton.styleFrom(foregroundColor: C.flame),
-                ),
-              ),
+              Text('Namaste 🙏', style: t(32, w: FontWeight.w800, ls: -0.8)),
+              const SizedBox(height: 4),
+              Text('Tell us a little about you to set smart daily targets.',
+                  style: t(14, color: C.textDim)),
             ]),
           ),
+        if (!widget.onboarding) ...[
+          Text('Account Settings', style: t(24, w: FontWeight.w800)),
+          const SizedBox(height: 20),
+          _section('', [
+            CircleAvatar(
+              radius: 50,
+              backgroundColor: Colors.indigo.shade100,
+              child: Text(displayName.characters.first.toUpperCase(),
+                  style: t(36, w: FontWeight.bold, color: Colors.indigo.shade700)),
+            ),
+            const SizedBox(height: 16),
+            Text(displayName, textAlign: TextAlign.center,
+                style: t(24, w: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Text(auth.email ?? '', textAlign: TextAlign.center,
+                style: t(14, color: C.textDim)),
+          ]),
+          _section('Profile Information', [
+            TextField(
+              controller: _name,
+              textCapitalization: TextCapitalization.words,
+              decoration: _field('Name', Icons.person_outline),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              initialValue: auth.email,
+              readOnly: true,
+              decoration: _field('Email', Icons.email_outlined),
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.indigo,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+              icon: const Icon(Icons.save_outlined),
+              label: const Text('Save Changes'),
+              onPressed: auth.busy ? null : () async {
+                final name = _name.text.trim();
+                if (name.isEmpty) {
+                  _message('Enter your name');
+                  return;
+                }
+                FocusScope.of(context).unfocus();
+                await auth.updateName(name);
+                if (mounted) _message(auth.error ?? 'Profile updated');
+              },
+            ),
+          ]),
+          _section('Appearance', [
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(s.lightMode ? Icons.light_mode : Icons.dark_mode),
+              title: Text(s.lightMode ? 'Light mode' : 'Dark mode'),
+              trailing: _ThemeSwitch(light: s.lightMode, onChanged: s.setLightMode),
+            ),
+          ]),
           const SectionTitle('Fitness plan'),
           Pressable(
             onTap: () => setState(() => _goalsOpen = !_goalsOpen),
@@ -252,6 +328,68 @@ class _GoalsScreenState extends State<GoalsScreen> {
             ),
           ]),
           ),
+        ],
+        if (!widget.onboarding) ...[
+          const SizedBox(height: 24),
+          _section('Security', [
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.lock_outline),
+              title: Text(auth.hasPassword ? 'Change Password' : 'Set Password'),
+              subtitle: Text(auth.hasPassword
+                  ? 'Update your account password' : 'Enable email and password sign-in'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: auth.busy ? null : () => _password(auth),
+            ),
+          ]),
+          _section('Account Actions', [
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.logout, color: Colors.orange),
+              title: const Text('Sign Out'),
+              subtitle: const Text('Sign out of your account'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: auth.busy ? null : () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (dialog) => AlertDialog(
+                    title: const Text('Sign out of DesiFit?'),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(dialog, false),
+                          child: const Text('Cancel')),
+                      FilledButton(onPressed: () => Navigator.pop(dialog, true),
+                          child: const Text('Sign Out')),
+                    ],
+                  ),
+                );
+                if (confirmed == true && mounted) await auth.logout();
+              },
+            ),
+          ]),
+          _section('Account Information', [
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.account_circle_outlined),
+              title: const Text('Sign-in method'),
+              subtitle: Text(auth.hasPassword ? 'Email & password enabled' : 'Google'),
+            ),
+          ]),
+          _section('App', [
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.info_outline_rounded),
+              title: const Text('About DesiFit'),
+              subtitle: const Text('Version and app information'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                final info = await PackageInfo.fromPlatform();
+                if (context.mounted) {
+                  showAboutDialog(context: context, applicationName: 'DesiFit',
+                      applicationVersion: '${info.version} (${info.buildNumber})');
+                }
+              },
+            ),
+          ]),
         ],
         if (widget.onboarding) ...[
           const SizedBox(height: 26),

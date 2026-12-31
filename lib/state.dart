@@ -325,7 +325,10 @@ class AppState extends ChangeNotifier {
     required double qty,
     required CookStyle style,
     required MealType meal,
+    DietEntry? replacing,
   }) {
+    final index = replacing == null ? -1 : diet.indexWhere((e) => e.id == replacing.id);
+    if (replacing != null && index < 0) return;
     final now = DateTime.now();
     final d = selectedDate;
     final t = DateTime(d.year, d.month, d.day, now.hour, now.minute, now.second);
@@ -336,18 +339,35 @@ class AppState extends ChangeNotifier {
     final gramsTxt = grams == grams.roundToDouble()
         ? grams.toInt().toString()
         : grams.toStringAsFixed(1);
-    diet.add(DietEntry(
-      id: '${now.microsecondsSinceEpoch}',
-      time: t,
+    final entry = DietEntry(
+      id: replacing?.id ?? '${now.microsecondsSinceEpoch}',
+      time: replacing?.time ?? t,
       meal: meal,
       name: food.name,
+      customFood: food.custom ? {..._customFoodToJson(food), 'qty': qty} : null,
       detail: food.weightBased == true
           ? '$gramsTxt g'
           : '$qtyTxt × ${food.unit}${food.styles.length > 1 || food.oil > 0 ? ' · ${style.label}' : ''}',
       n: food.calc(qty, style),
-    ));
+    );
+    if (index < 0) {
+      diet.add(entry);
+    } else {
+      diet[index] = entry;
+    }
     _saveDiet();
     notifyListeners();
+  }
+
+  FoodItem? diaryCustomFood(DietEntry entry) {
+    final saved = entry.customFood;
+    if (saved != null) return _customFoodFromJson(saved);
+    for (final food in customFoods) {
+      if (food.name.trim().toLowerCase() == entry.name.trim().toLowerCase()) {
+        return food;
+      }
+    }
+    return null;
   }
 
   void removeDiet(String id) {

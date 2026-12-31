@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../auth/auth_state.dart';
 import '../data/foods.dart';
+import '../data/smart_food_search.dart';
 import '../models.dart';
 import '../state.dart';
 import '../widgets/glass.dart';
@@ -167,6 +168,7 @@ class DietScreen extends StatelessWidget {
       );
 
   Widget _entryTile(BuildContext context, DietEntry e) {
+    final custom = context.read<AppState>().diaryCustomFood(e);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Dismissible(
@@ -182,7 +184,12 @@ class DietScreen extends StatelessWidget {
           ),
           child: const Icon(Icons.delete_rounded, color: Colors.white),
         ),
-        child: GlassCard(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: custom == null ? null : () => Navigator.push(context,
+              MaterialPageRoute(builder: (_) =>
+                  RecipeBuilderScreen(editingRecipe: custom, entry: e))),
+          child: GlassCard(
           radius: 24,
           blur: 18,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -190,6 +197,9 @@ class DietScreen extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(e.name, style: t(16, w: FontWeight.w700)),
+                if (custom != null)
+                  Text(custom.isRecipe ? '✎ Edit ingredients' : '✎ Edit food',
+                      style: t(12, color: C.mint)),
                 const SizedBox(height: 2),
                 Text(e.detail, style: t(12, color: C.textFaint)),
                 const SizedBox(height: 6),
@@ -203,6 +213,7 @@ class DietScreen extends StatelessWidget {
               Text('kcal', style: t(11.5, color: C.textDim)),
             ]),
           ]),
+          ),
         ),
       ),
     );
@@ -221,7 +232,8 @@ class _AmountLabel {
 /// Full-page recipe workspace. A modal sheet is too cramped once a recipe has
 /// multiple ingredients and live nutrition values.
 class RecipeBuilderScreen extends StatelessWidget {
-  const RecipeBuilderScreen({super.key, this.editingRecipe});
+  const RecipeBuilderScreen({super.key, this.editingRecipe, this.entry});
+  final DietEntry? entry;
 
   final FoodItem? editingRecipe;
 
@@ -234,6 +246,7 @@ class RecipeBuilderScreen extends StatelessWidget {
               recipeOnly: true,
               fullPage: true,
               editingRecipe: editingRecipe,
+              entry: entry,
             ),
           ),
         ),
@@ -283,6 +296,7 @@ class AddFoodSheet extends StatefulWidget {
   final MealType? initialMeal;
   final bool recipeOnly;
   final bool fullPage;
+  final DietEntry? entry;
   final FoodItem? editingRecipe;
   const AddFoodSheet({
     super.key,
@@ -290,6 +304,7 @@ class AddFoodSheet extends StatefulWidget {
     this.recipeOnly = false,
     this.fullPage = false,
     this.editingRecipe,
+    this.entry,
   });
 
   @override
@@ -299,6 +314,8 @@ class AddFoodSheet extends StatefulWidget {
 class _AddFoodSheetState extends State<AddFoodSheet> {
   late _Mode mode;
   String query = '';
+  List<FoodPortion> _matches = [];
+  final _searchText = TextEditingController();
   String cat = 'All';
   FoodItem? food;
   double qty = 1;
@@ -314,6 +331,7 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
   final _weight = TextEditingController();
   bool _customPer100g = false;
   bool _recipeMode = true;
+  final _missing = <String>[];
   bool _recipeByWeight = false;
   final _recipeName = TextEditingController();
   final _recipeYield = TextEditingController(text: '1');
@@ -331,6 +349,24 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
     mode = widget.recipeOnly ? _Mode.custom : _Mode.search;
     final recipe = widget.editingRecipe;
     if (recipe != null) {
+      final entry = widget.entry;
+      if (entry != null) {
+        final qty = entry.customFood?['qty'] as num?;
+        final amount = qty == null
+            ? double.tryParse(entry.detail.split(' ').first) ?? 1
+            : qty * (recipe.weightBased ? 100 : 1);
+        _weight.text = amount.toString();
+      }
+      if (!recipe.isRecipe) {
+        _recipeMode = false;
+        _customPer100g = recipe.weightBased;
+        _cName.text = recipe.name;
+        _cKcal.text = recipe.kcal.toString();
+        _cP.text = recipe.p.toString();
+        _cC.text = recipe.c.toString();
+        _cF.text = recipe.f.toString();
+        return;
+      }
       _recipeName.text = recipe.name;
       _recipeYield.text = (recipe.recipeYield ?? 1).toString();
       _recipeByWeight = recipe.recipeByWeight;
@@ -348,7 +384,10 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
           }
         }
         source ??= legacyRecipeFood(name);
-        if (source == null) continue;
+        if (source == null) {
+          _missing.add(saved['name']?.toString() ?? 'Unknown ingredient');
+          continue;
+        }
         final ingredient = _RecipeIngredient(source)
           ..byWeight = saved['byWeight'] == true;
         ingredient.amountController.text = saved['amount']?.toString() ?? '1';
@@ -367,6 +406,7 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
 
   @override
   void dispose() {
+    _searchText.dispose();
     for (final c in [_cName, _cKcal, _cP, _cC, _cF, _weight, _recipeName, _recipeYield]) {
       c.dispose();
     }
@@ -428,6 +468,11 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
     final customFoods = app.customFoods;
     final remoteFoods = app.catalogFoods;
     var list = searchFoods(query, extra: [...customFoods, ...remoteFoods]);
+    final smart = _matches.length > 1 ||
+        (_matches.isNotEmpty && RegExp(r'[0-9०-९]').hasMatch(query));
+    if (!smart && _matches.length == 1 && !list.contains(_matches.first.food)) {
+      list.insert(0, _matches.first.food);
+    }
     if (cat == 'Drinks') {
       list = list.where(isDrink).toList();
     } else if (cat != 'All') {
@@ -471,9 +516,14 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: GlassField(
-            hint: 'Search roti, dal, paneer, चाय…',
+            controller: _searchText,
+            hint: 'Search food or 100g tofu 2 onion…',
             icon: Icons.search_rounded,
-            onChanged: (v) => setState(() => query = v),
+            onChanged: (v) => setState(() {
+              query = v;
+              _matches = smartFoodSearch(v,
+                  searchFoods('', extra: [...customFoods, ...remoteFoods]));
+            }),
           ),
         ),
         const SizedBox(height: 12),
@@ -495,6 +545,7 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
             children: [
+              if (smart) _combinationCard(),
               for (final f in list)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -536,7 +587,7 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
                     ),
                   ),
                 ),
-              if (list.isEmpty)
+              if (list.isEmpty && !smart)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 30),
                   child: Center(
@@ -596,15 +647,15 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
           Align(
             alignment: Alignment.centerRight,
             child: Wrap(spacing: 2, children: [
-              if (f.isRecipe)
                 TextButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).push(MaterialPageRoute(
+                  onPressed: () async {
+                    final edited = await Navigator.of(context).push<FoodItem>(MaterialPageRoute(
                       builder: (_) => RecipeBuilderScreen(editingRecipe: f),
                     ));
+                    if (mounted && edited != null) _pick(edited);
                   },
                   icon: const Icon(Icons.edit_rounded, size: 18),
-                  label: const Text('Edit recipe'),
+                  label: Text(f.isRecipe ? 'Edit recipe' : 'Edit food'),
                 ),
               TextButton.icon(
                 onPressed: () => _deleteCustomFood(f),
@@ -718,6 +769,107 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
           ),
         ),
       ]),
+    );
+  }
+
+  Widget _combinationCard() {
+    final valid = _matches.every((p) => p.valid);
+    final total = _matches.where((p) => p.valid).fold(Nutrition.zero,
+        (n, p) => n + p.food.calc(p.servings, p.food.defaultStyle));
+    final name = _matches.map((p) => p.food.name.replaceAll(' (raw)', '')).join(' + ');
+    FoodItem combination(String title) => FoodItem(
+      name: title, hindi: 'My recipe', unit: '1 serving', cat: 'Custom',
+      kcal: total.kcal, p: total.protein, c: total.carbs, f: total.fat,
+      oil: 0, styles: const [CookStyle.plain], defaultStyle: CookStyle.plain,
+      custom: true, recipeYield: 1,
+      recipeIngredients: _matches.map((p) => p.recipeEntry).toList(),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text('Smart match', style: t(16, w: FontWeight.w800))),
+          Text(valid ? '${total.kcal.round()} kcal' : 'Check amounts',
+              style: t(14, color: C.mint, w: FontWeight.w700)),
+        ]),
+        for (final p in _matches)
+          Row(children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(p.food.name, style: t(14, w: FontWeight.w700)),
+              Text(p.estimatedGrams != null && p.valid
+                  ? '≈ ${p.estimatedGrams!.round()} g'
+                  : p.food.unit, style: t(12, color: C.textDim)),
+            ])),
+            SizedBox(width: 100, child: TextFormField(
+              key: ObjectKey(p),
+              initialValue: p.amount.toString().replaceFirst(RegExp(r'\.0$'), ''),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              textAlign: TextAlign.end,
+              style: t(15, w: FontWeight.w700),
+              decoration: InputDecoration(
+                suffixText: ' ${p.unit == 'serving' ? '×' : p.unit}',
+                suffixStyle: t(12, color: C.textDim),
+              ),
+              onChanged: (value) => setState(() {
+                p.amount = double.tryParse(value.trim()) ?? 0;
+              }),
+            )),
+          ]),
+        const SizedBox(height: 12),
+        if (valid)
+          Text('Protein ${total.protein.toStringAsFixed(1)} g  ·  '
+              'Carbs ${total.carbs.toStringAsFixed(1)} g  ·  '
+              'Fat ${total.fat.toStringAsFixed(1)} g',
+              style: t(12, color: C.textDim)),
+        const SizedBox(height: 10),
+        Wrap(spacing: 6, children: [
+          for (final m in MealType.values)
+            GlassChip(label: m.label, selected: meal == m,
+                onTap: () => setState(() => meal = m)),
+        ]),
+        const SizedBox(height: 10),
+        Wrap(spacing: 8, children: [
+          LiquidButton(label: 'Add to ${meal.label}', compact: true,
+            icon: Icons.check_rounded,
+            onTap: valid ? () {
+              context.read<AppState>().addFood(food: combination(name),
+                  qty: 1, style: CookStyle.plain, meal: meal);
+              Navigator.pop(context);
+            } : null),
+          TextButton.icon(
+            icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+            label: const Text('Save recipe'),
+            onPressed: valid ? () async {
+              final app = context.read<AppState>();
+              final taken = searchFoods('', extra: [...app.customFoods, ...app.catalogFoods])
+                  .map((f) => f.name.toLowerCase()).toSet();
+              var title = name;
+              final saved = await showDialog<String>(
+                context: context,
+                builder: (dialog) => StatefulBuilder(builder: (context, update) {
+                  final exists = taken.contains(title.toLowerCase());
+                  return AlertDialog(
+                    title: const Text('Save as one serving'),
+                    content: TextFormField(initialValue: name,
+                      decoration: InputDecoration(labelText: 'Recipe name',
+                          errorText: exists ? 'Choose a different name' : null),
+                      onChanged: (v) => update(() => title = v.trim())),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('Cancel')),
+                      TextButton(onPressed: title.isEmpty || exists ? null :
+                          () => Navigator.pop(dialog, title), child: const Text('Save')),
+                    ],
+                  );
+                }),
+              );
+              if (!mounted || saved == null) return;
+              app.saveCustomFood(combination(saved));
+              ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Saved $saved')));
+            } : null,
+          ),
+        ]),
+      ])),
     );
   }
 
@@ -930,6 +1082,34 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
     }
   }
 
+  Widget _portion(bool grams) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 14),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Amount eaten · Only this diary entry will change',
+          style: t(13, color: C.mint)),
+      const SizedBox(height: 8),
+      GlassField(controller: _weight, hint: 'Amount eaten',
+          suffix: grams ? 'g' : 'servings',
+          keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+    ]),
+  );
+
+  bool _updateEntry(FoodItem food) {
+    final entry = widget.entry;
+    if (entry == null) return false;
+    final amount = double.tryParse(_weight.text.trim());
+    if (amount == null || !amount.isFinite || amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Enter a valid amount eaten')));
+      return true;
+    }
+    context.read<AppState>().addFood(food: food,
+        qty: food.weightBased ? amount / 100 : amount,
+        style: CookStyle.plain, meal: entry.meal, replacing: entry);
+    Navigator.pop(context);
+    return true;
+  }
+
   Widget _recipeBuilder() {
     final total = _recipeNutrition;
     final yieldValue = double.tryParse(_recipeYield.text.trim()) ?? 0;
@@ -961,7 +1141,7 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
           const SizedBox(width: 6),
           Expanded(child: Text(widget.editingRecipe == null ? 'Make a recipe' : 'Edit recipe',
               style: t(22, w: FontWeight.w800))),
-          TextButton.icon(
+          if (widget.editingRecipe == null) TextButton.icon(
             onPressed: () => setState(() => _recipeMode = false),
             icon: const Icon(Icons.edit_note_rounded, size: 18),
             label: const Text('Label values'),
@@ -975,6 +1155,10 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
           icon: Icons.restaurant_menu_rounded, onChanged: (_) => setState(() {})),
         const SizedBox(height: 16),
         Text('Ingredients', style: t(16, w: FontWeight.w800)),
+        for (final name in _missing)
+          ListTile(title: Text(name), subtitle: const Text('Unavailable. Replace or remove before saving.'),
+              trailing: IconButton(icon: const Icon(Icons.close),
+                  onPressed: () => setState(() => _missing.remove(name)))),
         const SizedBox(height: 8),
         if (_ingredients.isEmpty)
           GlassCard(child: Text('Add each ingredient and its amount. The app will total the recipe for you.',
@@ -1021,11 +1205,14 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
           ]),
         ])),
         const SizedBox(height: 24),
-        Center(child: LiquidButton(label: 'Save recipe', icon: Icons.bookmark_add_rounded,
-          onTap: canSave ? () {
+        if (widget.entry != null) _portion(_recipeByWeight),
+        Center(child: LiquidButton(label: widget.entry == null ? 'Save recipe' : 'Update diary',
+          icon: Icons.bookmark_add_rounded,
+          onTap: canSave && _missing.isEmpty ? () {
             final food = FoodItem(
               name: _recipeName.text.trim(), hindi: 'My recipe',
-              unit: _recipeByWeight ? '100 g' : '1 piece', cat: 'Custom',
+              unit: _recipeByWeight ? '100 g' :
+                  widget.editingRecipe?.unit == '1 serving' ? '1 serving' : '1 piece', cat: 'Custom',
               kcal: perUnit.kcal, p: perUnit.protein, c: perUnit.carbs, f: perUnit.fat,
               oil: 0, styles: const [CookStyle.plain], defaultStyle: CookStyle.plain,
               custom: true, weightBased: _recipeByWeight,
@@ -1037,11 +1224,16 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
               recipeYield: yieldValue,
               recipeByWeight: _recipeByWeight,
             );
+            if (_updateEntry(food)) return;
             context.read<AppState>().saveCustomFood(food);
             if (widget.fullPage) {
-              Navigator.of(context).pop();
+              Navigator.of(context).pop(food);
             } else {
-              setState(() { query = food.name; mode = _Mode.search; });
+              setState(() {
+                _matches = [];
+                _searchText.text = query = food.name;
+                mode = _Mode.search;
+              });
             }
           } : null)),
       ]),
@@ -1132,7 +1324,13 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Pressable(
-            onTap: () => setState(() => mode = _Mode.search),
+            onTap: () {
+              if (widget.fullPage) {
+                Navigator.pop(context);
+              } else {
+                setState(() => mode = _Mode.search);
+              }
+            },
             child: Padding(
               padding: const EdgeInsets.all(6),
               child: Icon(Icons.arrow_back_ios_new_rounded,
@@ -1203,9 +1401,10 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
                   keyboardType: TextInputType.number)),
         ]),
         const SizedBox(height: 22),
+        if (widget.entry != null) _portion(_customPer100g),
         Center(
           child: LiquidButton(
-            label: 'Continue',
+            label: widget.entry == null ? 'Continue' : 'Update diary',
             icon: Icons.arrow_forward_rounded,
             onTap: valid
                 ? () {
@@ -1224,11 +1423,17 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
                       custom: true,
                       weightBased: _customPer100g,
                     );
+                    if (_updateEntry(f)) return;
                     context.read<AppState>().saveCustomFood(f);
+                    if (widget.fullPage) {
+                      Navigator.pop(context, f);
+                      return;
+                    }
                     // Keep the saved item in search. The user can then choose it
                     // exactly like any other food and select Breakfast/Lunch/etc.
                     setState(() {
-                      query = f.name;
+                      _matches = [];
+                      _searchText.text = query = f.name;
                       mode = _Mode.search;
                     });
                   }

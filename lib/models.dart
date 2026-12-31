@@ -42,6 +42,7 @@ class DietEntry {
   final MealType meal;
   final String name;
   final String detail; // e.g. "1.5 × katori · Tadka (ghee)"
+  final Map<String, dynamic>? customFood;
   final Nutrition n;
 
   DietEntry({
@@ -50,6 +51,7 @@ class DietEntry {
     required this.meal,
     required this.name,
     required this.detail,
+    this.customFood,
     required this.n,
   });
 
@@ -59,6 +61,7 @@ class DietEntry {
         'm': meal.index,
         'name': name,
         'd': detail,
+        if (customFood != null) 'customFood': customFood,
         'k': n.kcal,
         'p': n.protein,
         'c': n.carbs,
@@ -71,6 +74,7 @@ class DietEntry {
         meal: MealType.values[j['m']],
         name: j['name'],
         detail: j['d'] ?? '',
+        customFood: j['customFood'] as Map<String, dynamic>?,
         n: Nutrition((j['k'] as num).toDouble(), (j['p'] as num).toDouble(),
             (j['c'] as num).toDouble(), (j['f'] as num).toDouble()),
       );
