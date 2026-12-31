@@ -183,6 +183,19 @@ final List<FoodItem> indianFoods = [
   _f('Dal Tadka', 'दाल तड़का', '1 katori (150 g)', 'Dal', 112, 6.5, 18, 0.6, 1.0, _dal, CookStyle.tadka),
   _f('Dal Makhani', 'दाल मखनी', '1 katori (150 g)', 'Dal', 150, 7, 18, 5, 1.0, _dal, CookStyle.restaurant),
   _f('Rajma', 'राजमा', '1 katori (150 g)', 'Dal', 150, 8, 25, 1.5, 0.9, _curry, CookStyle.home),
+  // Drained cooked weight, without gravy or added oil.
+  _f('Boiled Rajma', 'उबला राजमा', '100 g', 'Dal', 127, 8.7, 22.8, 0.5, 0, _raw, CookStyle.plain, true),
+  _f('Boiled Kala Chana', 'उबला काला चना', '100 g', 'Dal', 164, 8.9, 27.4, 2.6, 0, _raw, CookStyle.plain, true),
+  _f('Boiled Kabuli Chana (Chole)', 'उबले सफेद चने', '100 g', 'Dal', 164, 8.9, 27.4, 2.6, 0, _raw, CookStyle.plain, true),
+  _f('Boiled Lobia', 'उबला लोबिया', '100 g', 'Dal', 116, 7.7, 20.8, 0.5, 0, _raw, CookStyle.plain, true),
+  _f('Boiled Sabut Moong', 'उबली साबुत मूंग', '100 g', 'Dal', 105, 7, 19.2, 0.4, 0, _raw, CookStyle.plain, true),
+  _f('Boiled Sabut Masoor', 'उबली साबुत मसूर', '100 g', 'Dal', 116, 9, 20.1, 0.4, 0, _raw, CookStyle.plain, true),
+  _f('Boiled Sabut Urad', 'उबली साबुत उड़द', '100 g', 'Dal', 115, 7.5, 20, 0.5, 0, _raw, CookStyle.plain, true),
+  _f('Boiled Chana Dal', 'उबली चना दाल', '100 g', 'Dal', 135, 7.5, 22, 2, 0, _raw, CookStyle.plain, true),
+  _f('Boiled Safed Matar', 'उबले सफेद मटर', '100 g', 'Dal', 118, 8.3, 21.1, 0.4, 0, _raw, CookStyle.plain, true),
+  _f('Boiled Green Peas (Hara Matar)', 'उबले हरे मटर', '100 g', 'Dal', 84, 5.4, 15.6, 0.2, 0, _raw, CookStyle.plain, true),
+  _f('Boiled Potato (Aloo)', 'उबला आलू', '100 g', 'Sabzi', 87, 1.9, 20.1, 0.1, 0, _raw, CookStyle.plain, true),
+  _f('Boiled Sweet Potato (Shakarkandi)', 'उबली शकरकंदी', '100 g', 'Sabzi', 76, 1.4, 17.7, 0.1, 0, _raw, CookStyle.plain, true),
   _f('Chole', 'छोले', '1 katori (150 g)', 'Dal', 170, 8, 27, 3, 0.9, _curry, CookStyle.home),
   _f('Sambar', 'सांभर', '1 katori (150 g)', 'Dal', 70, 3.5, 11, 1.5, 0.5, _dal, CookStyle.home),
   _f('Kadhi', 'कढ़ी', '1 katori (150 g)', 'Dal', 90, 3, 9, 4, 0.6, _dal, CookStyle.home),
@@ -289,7 +302,6 @@ final List<FoodItem> indianFoods = [
   _f('Paneer Butter Masala', 'पनीर बटर मसाला', '1 katori (150 g)', 'Sabzi', 200, 9, 8, 14, 0.9, _curry, CookStyle.restaurant),
   _f('Matar Paneer', 'मटर पनीर', '1 katori (150 g)', 'Sabzi', 170, 9, 9, 10, 0.9, _curry, CookStyle.home),
   _f('Paneer Bhurji', 'पनीर भुर्जी', '1 katori (100 g)', 'Sabzi', 190, 12, 4, 14, 0.7, _curry, CookStyle.home),
-  _f('Tofu', 'टोफू', '100 g', 'Dairy', 144, 15.7, 2.8, 8.7, 0.2, _veg, CookStyle.plain, true),
   _f('Tofu Bhurji', 'टोफू भुर्जी', '1 katori (180 g)', 'Sabzi', 220, 20, 12, 11, 0.8, _curry, CookStyle.home),
   _f('Soya Bhurji', 'सोया भुर्जी', '1 katori (180 g)', 'Sabzi', 245, 23, 18, 10, 0.7, _curry, CookStyle.home),
   _f('Malai Kofta', 'मलाई कोफ्ता', '2 pieces + gravy', 'Sabzi', 260, 7, 16, 18, 0.9, _curry, CookStyle.restaurant),
@@ -300,6 +312,24 @@ final List<FoodItem> indianFoods = [
   _f('Mushroom Matar', 'Mushroom matar', '1 katori (150 g)', 'Sabzi', 110, 5, 13, 4, 0.9, _curry, CookStyle.home),
   _f('Vegetable Korma', 'Veg korma', '1 katori (150 g)', 'Sabzi', 160, 4, 16, 9, 0.9, _curry, CookStyle.home),
   _f('Methi Aloo', 'Methi aloo', '1 katori (150 g)', 'Sabzi', 105, 3, 16, 3, 1.0, _veg, CookStyle.home),
+  _f('Gajar Matar', 'गाजर मटर', '1 katori (150 g)', 'Sabzi', 85, 4.5, 16, 0.5, 1.0, _veg, CookStyle.home),
+  _f('Aloo Gajar Matar', 'आलू गाजर मटर', '1 katori (150 g)', 'Sabzi', 105, 4, 21, 0.5, 1.0, _veg, CookStyle.home),
+  _f('Gobi Matar', 'गोभी मटर', '1 katori (150 g)', 'Sabzi', 80, 5, 14, 0.5, 1.0, _veg, CookStyle.home),
+  _f('Aloo Palak', 'आलू पालक', '1 katori (150 g)', 'Sabzi', 90, 4, 17, 0.6, 1.0, _veg, CookStyle.home),
+  _f('Aloo Shimla Mirch', 'आलू शिमला मिर्च', '1 katori (150 g)', 'Sabzi', 100, 3, 21, 0.4, 1.0, _veg, CookStyle.home),
+  _f('Aloo Baingan', 'आलू बैंगन', '1 katori (150 g)', 'Sabzi', 95, 3, 20, 0.5, 1.0, _veg, CookStyle.home),
+  _f('Aloo Beans', 'आलू फ्रेंच बीन्स', '1 katori (150 g)', 'Sabzi', 100, 3.5, 20, 0.6, 1.0, _veg, CookStyle.home),
+  _f('Aloo Tamatar', 'आलू टमाटर', '1 katori (150 g)', 'Sabzi', 105, 3, 22, 0.5, 1.0, _veg, CookStyle.home),
+  _f('Jeera Aloo', 'जीरा आलू', '1 katori (150 g)', 'Sabzi', 130, 3, 28, 0.7, 1.0, _veg, CookStyle.home),
+  _f('Patta Gobi Matar', 'पत्ता गोभी मटर', '1 katori (150 g)', 'Sabzi', 78, 4, 14, 0.6, 1.0, _veg, CookStyle.home),
+  _f('Lauki Chana Dal', 'लौकी चना दाल', '1 katori (150 g)', 'Sabzi', 112, 6, 18, 1.8, 1.0, _veg, CookStyle.home),
+  _f('Palak Chana Dal', 'पालक चना दाल', '1 katori (150 g)', 'Sabzi', 125, 7, 20, 2, 1.0, _veg, CookStyle.home),
+  _f('Sarson Ka Saag', 'सरसों का साग', '1 katori (150 g)', 'Sabzi', 80, 5, 12, 1.3, 1.0, _veg, CookStyle.home),
+  _f('Methi Matar Malai', 'मेथी मटर मलाई', '1 katori (150 g)', 'Sabzi', 195, 6, 16, 12, 1.0, _veg, CookStyle.home),
+  _f('Karela Pyaz', 'करेला प्याज', '1 katori (150 g)', 'Sabzi', 64, 2.5, 12, 0.6, 1.0, _veg, CookStyle.home),
+  _f('Tori Ki Sabzi', 'तोरी की सब्जी', '1 katori (150 g)', 'Sabzi', 48, 2, 9, 0.4, 1.0, _veg, CookStyle.home),
+  _f('Kaddu Ki Sabzi', 'कद्दू की सब्जी', '1 katori (150 g)', 'Sabzi', 65, 2, 13, 0.5, 1.0, _veg, CookStyle.home),
+  _f('Arbi Masala', 'अरबी मसाला', '1 katori (150 g)', 'Sabzi', 180, 2, 41, 0.6, 1.0, _veg, CookStyle.home),
   _f('Cabbage Sabzi', 'Patta gobhi sabzi', '1 katori (150 g)', 'Sabzi', 65, 2.5, 10, 2, 0.9, _veg, CookStyle.home),
   _f('Beetroot Sabzi', 'Chukandar sabzi', '1 katori (150 g)', 'Sabzi', 75, 2, 13, 1.5, 0.8, _veg, CookStyle.home),
 
@@ -368,7 +398,6 @@ final List<FoodItem> indianFoods = [
   // ── Dairy & drinks
   _f('Curd / Dahi', 'दही', '1 katori (100 g)', 'Dairy', 60, 3.5, 4.5, 3, 0, _raw),
   _f('Raita', 'रायता', '1 katori (100 g)', 'Dairy', 55, 3, 5, 2.5, 0, _raw),
-  _f('Paneer (raw)', 'पनीर', '50 g', 'Dairy', 130, 9, 1, 10, 0, _raw),
   _f('Milk (full fat)', 'दूध', '1 glass (250 ml)', 'Dairy', 150, 8, 12, 8, 0, _raw),
   _f('Masala Chai', 'मसाला चाय', '1 cup (150 ml)', 'Drinks', 70, 2, 9, 3, 0, _raw),
   _f('Chai (no sugar)', 'फीकी चाय', '1 cup (150 ml)', 'Drinks', 45, 2, 3.5, 3, 0, _raw),
@@ -478,7 +507,6 @@ final List<FoodItem> indianFoods = [
 
   // ── More Indian fried snacks
   _f('Aloo Bonda', 'आलू बोंडा', '2 pieces (120 g)', 'Snack', 300, 5, 40, 13, 0.8, _fry, CookStyle.deep),
-  _f('Onion Bhaji', 'प्याज़ भजिया', '4 pieces (100 g)', 'Snack', 260, 6, 32, 12, 0.8, _fry, CookStyle.deep),
   _f('Mirchi Bajji', 'मिर्ची बज्जी', '2 pieces (100 g)', 'Snack', 240, 5, 30, 11, 0.8, _fry, CookStyle.deep),
   _f('Moong Dal Pakora', 'मूंग दाल पकौड़ा', '5 pieces (100 g)', 'Snack', 280, 10, 32, 12, 0.8, _fry, CookStyle.deep),
   _f('Palak Pakora', 'पालक पकौड़ा', '5 pieces (100 g)', 'Snack', 250, 6, 30, 11, 0.8, _fry, CookStyle.deep),
@@ -560,14 +588,51 @@ const drinkCategories = ['Drinks', 'Cold Drinks', 'Shakes', 'Smoothies', 'Juices
 bool isDrink(FoodItem food) => drinkCategories.contains(food.cat) ||
     (food.cat == 'Dairy' && food.unit.contains('ml'));
 
+// Saved recipes refer to the old serving sizes by name. Keep these out of
+// the catalogue and seed importer, but allow old recipes to reopen unchanged.
+FoodItem? legacyRecipeFood(String? name) => switch (name) {
+  'paneer (raw)' => _f(
+      'Paneer (raw)', 'पनीर', '50 g', 'Dairy', 130, 9, 1, 10, 0, _raw),
+  'onion bhaji' => _f(
+      'Onion Bhaji', 'प्याज़ भजिया', '4 pieces (100 g)', 'Snack', 260, 6, 32, 12, 0.8, _fry, CookStyle.deep),
+  _ => null,
+};
+
+const _foodAliases = {
+  'paneer (raw)': 'paneer (ingredient)',
+  'raw paneer': 'paneer (ingredient)',
+  'onion bhaji': 'onion pakora',
+  'प्याज़ भजिया': 'onion pakora',
+  'aloo methi': 'methi aloo',
+  'आलू मेथी': 'methi aloo',
+  'मेथी आलू': 'methi aloo',
+};
+
+String _foodSearchQuery(String query) {
+  final value = query.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  return _foodAliases[value] ?? value;
+}
+
 List<FoodItem> searchFoods(String q, {List<FoodItem> extra = const []}) {
   // Remote catalogue entries win over offline defaults with the same name.
   final seen = <String>{};
   final all = [...extra, ...indianFoods]
-      .where((food) => seen.add(food.name.trim().toLowerCase()))
+      .where((food) {
+        final key = food.name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+        // Older cached catalogues can still contain the retired names.
+        if (!food.custom && _foodAliases.containsKey(key)) return false;
+        return seen.add(_foodAliases[key] ?? key);
+      })
       .toList();
-  final s = q.trim().toLowerCase();
+  final s = _foodSearchQuery(q);
   if (s.isEmpty) return all;
+  final words = s.split(' ');
+  if (words.contains('boiled')) {
+    return all.where((food) {
+      final name = food.name.toLowerCase();
+      return words.every(name.contains);
+    }).toList();
+  }
   final compact = s.replaceAll(' ', '');
   if (const ['drink', 'drinks', 'beverage', 'beverages', 'liquid', 'liquids']
       .contains(compact)) return all.where(isDrink).toList();

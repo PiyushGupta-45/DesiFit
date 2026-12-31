@@ -347,6 +347,7 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
             break;
           }
         }
+        source ??= legacyRecipeFood(name);
         if (source == null) continue;
         final ingredient = _RecipeIngredient(source)
           ..byWeight = saved['byWeight'] == true;
@@ -885,10 +886,7 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
       builder: (dialogContext) {
         var query = '';
         return StatefulBuilder(builder: (context, setDialogState) {
-          final matches = foods.where((food) {
-            final text = '${food.name} ${food.hindi} ${food.cat}'.toLowerCase();
-            return text.contains(query.trim().toLowerCase());
-          }).toList();
+          final matches = searchFoods(query, extra: foods);
           return AlertDialog(
             backgroundColor: C.bg2,
             title: Text('Choose ingredient', style: t(20, w: FontWeight.w800)),

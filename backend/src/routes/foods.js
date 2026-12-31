@@ -51,7 +51,11 @@ function normaliseFood(body) {
 // search catalogue stays available independently from a user's cloud data.
 router.get('/', async (_req, res, next) => {
   try {
-    const foods = await Food.find({ active: true }).sort({ name: 1 }).lean();
+    // Older deployments seeded these aliases with different serving sizes.
+    const foods = await Food.find({
+      active: true,
+      nameKey: { $nin: ['paneer (raw)', 'raw paneer', 'onion bhaji', 'aloo methi'] },
+    }).sort({ name: 1 }).lean();
     return res.json({ foods });
   } catch (error) {
     return next(error);

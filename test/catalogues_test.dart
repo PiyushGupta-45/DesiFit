@@ -3,6 +3,31 @@ import 'package:desi_fit/data/foods.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('food names are unique even after merging a legacy catalogue', () {
+    final names = indianFoods.map((f) => f.name.trim().toLowerCase()).toSet();
+    expect(names.length, indianFoods.length);
+    final old = [legacyRecipeFood('paneer (raw)')!, legacyRecipeFood('onion bhaji')!];
+    expect(searchFoods('', extra: [...old, ...indianFoods]), hasLength(names.length));
+    expect(searchFoods('tofu').where((f) => f.name == 'Tofu'), hasLength(1));
+    expect(searchFoods('onion bhaji', extra: old).single.name, 'Onion Pakora');
+    expect(searchFoods('raw paneer', extra: old).single.unit, '100 g');
+    expect(old.first.unit, '50 g');
+  });
+
+  test('boiled pulses use cooked grams and sabzi aliases avoid duplicates', () {
+    final rajma = searchFoods('boiled rajma').single;
+    expect(rajma.weightBased, isTrue);
+    expect(rajma.calc(1.5, rajma.defaultStyle).kcal, closeTo(190.5, 0.01));
+    expect(rajma.styles, [CookStyle.plain]);
+    expect(searchFoods('boiled chana'), hasLength(3));
+    expect(searchFoods('boiled chole').single.name, contains('Kabuli'));
+    expect(searchFoods('boiled moong').single.oil, 0);
+    expect(searchFoods('gajar matar').first.unit, '1 katori (150 g)');
+    final methi = searchFoods('Methi Aloo').single;
+    expect(searchFoods('Aloo Methi', extra: [methi]).single, same(methi));
+    expect(searchFoods('आलू मेथी').single, same(methi));
+  });
+
   test('drinks are searchable offline and survive catalogue refresh', () {
     final drinks = searchFoods('beverages');
     expect(drinks.length, greaterThan(69));
